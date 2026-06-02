@@ -1097,7 +1097,7 @@
                             <thead>
                                 <tr><th>姓名</th><th>职位</th><th>联系方式</th><th>操作</th></tr>
                             </thead>
-                            <tbody>${members.map((m, idx) => `<tr><td>${m.name}</td><td>${m.position}</td><td>${m.contact}</td><td><button class="btn btn-link" onclick="showEditVillageMember('${m.name}', ${idx})">编辑</button> <button class="btn btn-link" onclick="showMemberDetail('${m.name}')">查看</button> <button class="btn btn-link" style="color:#ff4d4f;" onclick="deleteVillageMember(${idx})">删除</button></td></tr>`).join('')}</tbody>
+                            <tbody>${members.map((m, idx) => `<tr><td>${m.name}</td><td>${(m.positions || [m.position] || []).join(', ')}</td><td>${m.contact || '-'}</td><td><button class="btn btn-link" onclick="showEditVillageMember('${m.name}', ${idx})">编辑</button> <button class="btn btn-link" onclick="showMemberDetail('${m.name}')">查看</button> <button class="btn btn-link" style="color:#ff4d4f;" onclick="deleteVillageMember(${idx})">删除</button></td></tr>`).join('')}</tbody>
                         </table>
                     </div>
                 </div>
@@ -1128,7 +1128,7 @@
                             <thead>
                                 <tr><th>姓名</th><th>职位</th><th>联系方式</th><th>操作</th></tr>
                             </thead>
-                            <tbody>${members.map((m, idx) => `<tr><td>${m.name}</td><td>${m.position}</td><td>${m.contact || '-'}</td><td><button class="btn btn-link" onclick="showEditGridMember('${m.name}', ${idx})">编辑</button> <button class="btn btn-link" onclick="showMemberDetail('${m.name}')">查看</button> <button class="btn btn-link" style="color:#ff4d4f;" onclick="deleteGridMember(${idx})">删除</button></td></tr>`).join('')}</tbody>
+                            <tbody>${members.map((m, idx) => `<tr><td>${m.name}</td><td>${(m.positions || [m.position] || []).join(', ')}</td><td>${m.contact || '-'}</td><td><button class="btn btn-link" onclick="showEditGridMember('${m.name}', ${idx})">编辑</button> <button class="btn btn-link" onclick="showMemberDetail('${m.name}')">查看</button> <button class="btn btn-link" style="color:#ff4d4f;" onclick="deleteGridMember(${idx})">删除</button></td></tr>`).join('')}</tbody>
                         </table>
                     </div>
                 </div>
@@ -1235,8 +1235,29 @@
                         <input type="text" id="villageMemberName" class="form-input" placeholder="请输入姓名">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">职位</label>
-                        <input type="text" id="villageMemberPosition" class="form-input" placeholder="如：网格指导员">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="villageMemberPosition" class="form-select" multiple size="5" onchange="checkVillageMemberPosition()">
+                            <option value="网格长">网格长</option>
+                            <option value="网格指导员">网格指导员</option>
+                            <option value="专职网格员">专职网格员</option>
+                            <option value="兼职网格员">兼职网格员</option>
+                            <option value="网格工作联络员">网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="villageMemberIsFullTimeWorker" class="form-select">
+                            <option value="否">否</option>
+                            <option value="是">是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="villageLiaisonSelectGroup" style="display: none;">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="villageLiaisonName" class="form-input" readonly placeholder="请选择关联人员">
+                            <button class="btn btn-primary" onclick="showVillageLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="villageLiaisonId" value="">
                     </div>
                     <div class="form-group">
                         <label class="form-label">联系方式</label>
@@ -1264,15 +1285,24 @@
                 </div>
             `, () => {
                 const name = document.getElementById('villageMemberName').value;
-                const position = document.getElementById('villageMemberPosition').value;
+                const positionSelect = document.getElementById('villageMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const isFullTimeWorker = document.getElementById('villageMemberIsFullTimeWorker').value;
                 const contact = document.getElementById('villageMemberContact').value;
                 const idCard = document.getElementById('villageMemberIdCard').value;
                 const gender = document.getElementById('villageMemberGender').value;
                 const political = document.getElementById('villageMemberPolitical').value;
                 const remark = document.getElementById('villageMemberRemark').value;
+                const liaisonName = document.getElementById('villageLiaisonName').value;
+                const liaisonId = document.getElementById('villageLiaisonId').value;
                 
-                if (!name || !position) {
+                if (!name || positions.length === 0) {
                     alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
                     return;
                 }
                 
@@ -1280,11 +1310,65 @@
                     personnelData[currentNode.id] = [];
                 }
                 personnelData[currentNode.id].push({
-                    name, position, contact, idCard, gender, political, remark
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
                 });
                 alert('新增成功');
                 renderContent();
             });
+        }
+
+        function checkVillageMemberPosition() {
+            const positionSelect = document.getElementById('villageMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('villageLiaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格联络员') ? 'block' : 'none';
+        }
+
+        function showVillageLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="villageLiaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchVillageLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchVillageLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="villageLiaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function searchVillageLiaisonMembers() {
+            const keyword = document.getElementById('villageLiaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('villageLiaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectVillageLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectVillageLiaisonMember(name) {
+            document.getElementById('villageLiaisonName').value = name;
+            document.getElementById('villageLiaisonId').value = name;
+            closeModal();
         }
 
         function showEditVillageMember(name, index) {
@@ -1299,8 +1383,29 @@
                         <input type="text" id="editVillageMemberName" class="form-input" value="${member.name || ''}">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">职位</label>
-                        <input type="text" id="editVillageMemberPosition" class="form-input" value="${member.position || ''}">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="editVillageMemberPosition" class="form-select" multiple size="5" onchange="checkEditVillageMemberPosition()">
+                            <option value="网格长" ${(member.positions || [member.position] || []).includes('网格长') ? 'selected' : ''}>网格长</option>
+                            <option value="网格指导员" ${(member.positions || [member.position] || []).includes('网格指导员') ? 'selected' : ''}>网格指导员</option>
+                            <option value="专职网格员" ${(member.positions || [member.position] || []).includes('专职网格员') ? 'selected' : ''}>专职网格员</option>
+                            <option value="兼职网格员" ${(member.positions || [member.position] || []).includes('兼职网格员') ? 'selected' : ''}>兼职网格员</option>
+                            <option value="网格工作联络员" ${(member.positions || [member.position] || []).includes('网格工作联络员') ? 'selected' : ''}>网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="editVillageMemberIsFullTimeWorker" class="form-select">
+                            <option value="否" ${member.isFullTimeWorker !== '是' ? 'selected' : ''}>否</option>
+                            <option value="是" ${member.isFullTimeWorker === '是' ? 'selected' : ''}>是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="editVillageLiaisonSelectGroup" style="display: ${(member.positions || [member.position] || []).includes('网格工作联络员') ? 'block' : 'none'};">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="editVillageLiaisonName" class="form-input" readonly placeholder="请选择关联人员" value="${member.liaisonName || ''}">
+                            <button class="btn btn-primary" onclick="showEditVillageLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="editVillageLiaisonId" value="${member.liaisonId || ''}">
                     </div>
                     <div class="form-group">
                         <label class="form-label">联系方式</label>
@@ -1328,15 +1433,24 @@
                 </div>
             `, () => {
                 const name = document.getElementById('editVillageMemberName').value;
-                const position = document.getElementById('editVillageMemberPosition').value;
+                const positionSelect = document.getElementById('editVillageMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const isFullTimeWorker = document.getElementById('editVillageMemberIsFullTimeWorker').value;
                 const contact = document.getElementById('editVillageMemberContact').value;
                 const idCard = document.getElementById('editVillageMemberIdCard').value;
                 const gender = document.getElementById('editVillageMemberGender').value;
                 const political = document.getElementById('editVillageMemberPolitical').value;
                 const remark = document.getElementById('editVillageMemberRemark').value;
+                const liaisonName = document.getElementById('editVillageLiaisonName').value;
+                const liaisonId = document.getElementById('editVillageLiaisonId').value;
                 
-                if (!name || !position) {
+                if (!name || positions.length === 0) {
                     alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
                     return;
                 }
                 
@@ -1344,11 +1458,65 @@
                     personnelData[currentNode.id] = [];
                 }
                 personnelData[currentNode.id][index] = {
-                    name, position, contact, idCard, gender, political, remark
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
                 };
                 alert('保存成功');
                 renderContent();
             });
+        }
+
+        function checkEditVillageMemberPosition() {
+            const positionSelect = document.getElementById('editVillageMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('editVillageLiaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格工作联络员') ? 'block' : 'none';
+        }
+
+        function showEditVillageLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="editVillageLiaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchEditVillageLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchEditVillageLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="editVillageLiaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function searchEditVillageLiaisonMembers() {
+            const keyword = document.getElementById('editVillageLiaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('editVillageLiaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectEditVillageLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectEditVillageLiaisonMember(name) {
+            document.getElementById('editVillageLiaisonName').value = name;
+            document.getElementById('editVillageLiaisonId').value = name;
+            closeModal();
         }
 
         function deleteVillageMember(index) {
@@ -1442,10 +1610,20 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">网格类型</label>
-                        <select id="gridType" class="form-select">
-                            <option>综合网格</option>
-                            <option>专属网格</option>
-                            <option>其他</option>
+                        <select id="gridType" class="form-select" onchange="updateSubGridType()">
+                            <option value="rural">农村网格</option>
+                            <option value="urban">城市社区网格</option>
+                            <option value="special">专属网格</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="subGridTypeGroup" style="display: none;">
+                        <label class="form-label">专属网格类型</label>
+                        <select id="subGridType" class="form-select">
+                            <option value="industrial">产业园区专属网格</option>
+                            <option value="commercial">商务楼宇专属网格</option>
+                            <option value="market">商圈市场专属网格</option>
+                            <option value="school_hospital">学校医院专属网格</option>
+                            <option value="special_other">其他</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1475,8 +1653,29 @@
                         <input type="text" id="gridMemberName" class="form-input" placeholder="请输入姓名">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">职位</label>
-                        <input type="text" id="gridMemberPosition" class="form-input" placeholder="如：网格指导员">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="gridMemberPosition" class="form-select" multiple size="5" onchange="checkGridMemberPosition()">
+                            <option value="网格长">网格长</option>
+                            <option value="网格指导员">网格指导员</option>
+                            <option value="专职网格员">专职网格员</option>
+                            <option value="兼职网格员">兼职网格员</option>
+                            <option value="网格工作联络员">网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="gridMemberIsFullTimeWorker" class="form-select">
+                            <option value="否">否</option>
+                            <option value="是">是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="liaisonSelectGroup" style="display: none;">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="liaisonName" class="form-input" readonly placeholder="请选择关联人员">
+                            <button class="btn btn-primary" onclick="showLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="liaisonId" value="">
                     </div>
                     <div class="form-group">
                         <label class="form-label">联系方式</label>
@@ -1504,15 +1703,24 @@
                 </div>
             `, () => {
                 const name = document.getElementById('gridMemberName').value;
-                const position = document.getElementById('gridMemberPosition').value;
+                const positionSelect = document.getElementById('gridMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
                 const contact = document.getElementById('gridMemberContact').value;
                 const idCard = document.getElementById('gridMemberIdCard').value;
                 const gender = document.getElementById('gridMemberGender').value;
                 const political = document.getElementById('gridMemberPolitical').value;
                 const remark = document.getElementById('gridMemberRemark').value;
+                const isFullTimeWorker = document.getElementById('gridMemberIsFullTimeWorker').value;
+                const liaisonName = document.getElementById('liaisonName').value;
+                const liaisonId = document.getElementById('liaisonId').value;
                 
-                if (!name || !position) {
+                if (!name || positions.length === 0) {
                     alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
                     return;
                 }
                 
@@ -1520,7 +1728,7 @@
                     personnelData[currentNode.id] = [];
                 }
                 personnelData[currentNode.id].push({
-                    name, position, contact, idCard, gender, political, remark
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
                 });
                 alert('新增成功');
                 renderContent();
@@ -1539,8 +1747,29 @@
                         <input type="text" id="editGridMemberName" class="form-input" value="${member.name || ''}">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">职位</label>
-                        <input type="text" id="editGridMemberPosition" class="form-input" value="${member.position || ''}">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="editGridMemberPosition" class="form-select" multiple size="5" onchange="checkEditGridMemberPosition()">
+                            <option value="网格长" ${(member.positions || []).includes('网格长') ? 'selected' : ''}>网格长</option>
+                            <option value="网格指导员" ${(member.positions || []).includes('网格指导员') ? 'selected' : ''}>网格指导员</option>
+                            <option value="专职网格员" ${(member.positions || []).includes('专职网格员') ? 'selected' : ''}>专职网格员</option>
+                            <option value="兼职网格员" ${(member.positions || []).includes('兼职网格员') ? 'selected' : ''}>兼职网格员</option>
+                            <option value="网格工作联络员" ${(member.positions || []).includes('网格工作联络员') ? 'selected' : ''}>网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="editGridMemberIsFullTimeWorker" class="form-select">
+                            <option value="否" ${member.isFullTimeWorker !== '是' ? 'selected' : ''}>否</option>
+                            <option value="是" ${member.isFullTimeWorker === '是' ? 'selected' : ''}>是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="editLiaisonSelectGroup" style="display: ${(member.positions || []).includes('网格工作联络员') ? 'block' : 'none'};">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="editLiaisonName" class="form-input" readonly placeholder="请选择关联人员" value="${member.liaisonName || ''}">
+                            <button class="btn btn-primary" onclick="showEditLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="editLiaisonId" value="${member.liaisonId || ''}">
                     </div>
                     <div class="form-group">
                         <label class="form-label">联系方式</label>
@@ -1568,15 +1797,24 @@
                 </div>
             `, () => {
                 const name = document.getElementById('editGridMemberName').value;
-                const position = document.getElementById('editGridMemberPosition').value;
+                const positionSelect = document.getElementById('editGridMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const isFullTimeWorker = document.getElementById('editGridMemberIsFullTimeWorker').value;
                 const contact = document.getElementById('editGridMemberContact').value;
                 const idCard = document.getElementById('editGridMemberIdCard').value;
                 const gender = document.getElementById('editGridMemberGender').value;
                 const political = document.getElementById('editGridMemberPolitical').value;
                 const remark = document.getElementById('editGridMemberRemark').value;
+                const liaisonName = document.getElementById('editLiaisonName').value;
+                const liaisonId = document.getElementById('editLiaisonId').value;
                 
-                if (!name || !position) {
+                if (!name || positions.length === 0) {
                     alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
                     return;
                 }
                 
@@ -1584,11 +1822,119 @@
                     personnelData[currentNode.id] = [];
                 }
                 personnelData[currentNode.id][index] = {
-                    name, position, contact, idCard, gender, political, remark
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
                 };
                 alert('保存成功');
                 renderContent();
             });
+        }
+
+        function checkGridMemberPosition() {
+            const positionSelect = document.getElementById('gridMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('liaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格工作联络员') ? 'block' : 'none';
+        }
+
+        function checkEditGridMemberPosition() {
+            const positionSelect = document.getElementById('editGridMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('editLiaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格工作联络员') ? 'block' : 'none';
+        }
+
+        function showLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="liaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="liaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function showEditLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="editLiaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchEditLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchEditLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="editLiaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function searchLiaisonMembers() {
+            const keyword = document.getElementById('liaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('liaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function searchEditLiaisonMembers() {
+            const keyword = document.getElementById('editLiaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('editLiaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectEditLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectLiaisonMember(name) {
+            document.getElementById('liaisonName').value = name;
+            document.getElementById('liaisonId').value = name;
+            closeModal();
+        }
+
+        function selectEditLiaisonMember(name) {
+            document.getElementById('editLiaisonName').value = name;
+            document.getElementById('editLiaisonId').value = name;
+            closeModal();
         }
 
         function togglePanel(panelKey) {
@@ -1674,6 +2020,12 @@
                     <td><button class="btn btn-link" style="padding:0;" onclick="selectMember('${m.name}', '${m.office}', '${m.position}', '${m.contact}')">选择关联</button></td>
                 </tr>
             `).join('');
+        }
+
+        function updateSubGridType() {
+            const gridType = document.getElementById('gridType').value;
+            const subGridTypeGroup = document.getElementById('subGridTypeGroup');
+            subGridTypeGroup.style.display = gridType === 'special' ? 'block' : 'none';
         }
 
         function searchPanelMembers() {
