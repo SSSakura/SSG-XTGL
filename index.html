@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基层智治综合应用系统 - 指标配置</title>
+  <link rel="stylesheet" href="src/common/css/common.css">
+  <style>
+    .config-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .config-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid #e8e8e8;
+      background: #fff;
+    }
+    
+    .config-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .config-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .config-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      background: #f5f5f5;
+    }
+    
+    .config-form {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+    
+    .form-section {
+      padding: 24px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .form-section:last-child {
+      border-bottom: none;
+    }
+    
+    .form-section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.85);
+      margin-bottom: 16px;
+      padding-left: 8px;
+      border-left: 3px solid #1890ff;
+    }
+    
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .form-item {
+      flex: 1;
+    }
+    
+    .form-item.half {
+      flex: 0 0 calc(50% - 8px);
+    }
+    
+    .form-item.third {
+      flex: 0 0 calc(33.33% - 11px);
+    }
+    
+    .form-item-label {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.85);
+    }
+    
+    .form-item-label .required {
+      color: #f5222d;
+      margin-right: 4px;
+    }
+    
+    .form-item-label .optional {
+      color: rgba(0, 0, 0, 0.45);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+    
+    .form-item-hint {
+      margin-top: 4px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.45);
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      background: #fff;
+      color: rgba(0, 0, 0, 0.85);
+      transition: all 0.2s;
+      outline: none;
+    }
+    
+    .form-control:focus {
+      border-color: #1890ff;
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+    }
+    
+    .form-control::placeholder {
+      color: rgba(0, 0, 0, 0.45);
+    }
+    
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      padding-right: 32px;
+    }
+    
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-family: inherit;
+    }
+    
+    .json-editor-wrapper {
+      position: relative;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    
+    .json-editor-wrapper.focused {
+      border-color: #1890ff;
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+    }
+    
+    .json-editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #fafafa;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    
+    .json-editor-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .json-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.65);
+      background: #fff;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .json-action-btn:hover {
+      color: #1890ff;
+      border-color: #1890ff;
+      background: rgba(24, 144, 255, 0.04);
+    }
+    
+    .json-action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    
+    .json-editor-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.45);
+    }
+    
+    .json-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d9d9d9;
+    }
+    
+    .json-status-dot.valid {
+      background: #52c41a;
+    }
+    
+    .json-status-dot.invalid {
+      background: #f5222d;
+    }
+    
+    .json-editor-textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 12px;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      background: #fff;
+      border: none;
+      outline: none;
+      resize: vertical;
+      color: rgba(0, 0, 0, 0.85);
+    }
+    
+    .json-editor-textarea::placeholder {
+      color: rgba(0, 0, 0, 0.3);
+    }
+    
+    .json-preview-panel {
+      margin-top: 16px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    .json-preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #fafafa;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    
+    .json-preview-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.85);
+    }
+    
+    .json-preview-toggle {
+      font-size: 12px;
+      color: #1890ff;
+      cursor: pointer;
+    }
+    
+    .json-preview-content {
+      padding: 12px;
+      background: #1e1e1e;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .json-preview-content pre {
+      margin: 0;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #d4d4d4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 20px 24px;
+      background: #fafafa;
+      border-top: 1px solid #f0f0f0;
+      gap: 12px;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      outline: none;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
+      box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+    }
+    
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    
+    .btn-default {
+      background: #fff;
+      color: rgba(0, 0, 0, 0.65);
+      border: 1px solid #d9d9d9;
+    }
+    
+    .btn-default:hover {
+      background: #f5f5f5;
+      border-color: #1890ff;
+      color: #1890ff;
+    }
+    
+    .btn-danger {
+      background: #f5222d;
+      color: #fff;
+    }
+    
+    .btn-danger:hover {
+      background: #ff4d4f;
+    }
+    
+    .data-table-wrapper {
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .data-table th {
+      background: #fafafa;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.85);
+      border-bottom: 1px solid #e8e8e8;
+    }
+    
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .data-table .form-control {
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+    
+    .btn-delete-row {
+      padding: 4px 8px;
+      font-size: 12px;
+      color: #f5222d;
+      background: transparent;
+      border: 1px solid #f5222d;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-delete-row:hover {
+      background: #f5222d;
+      color: #fff;
+    }
+    
+    .json-textarea {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      min-height: 200px;
+    }
+    
+    .json-key { color: #9cdcfe; }
+    .json-string { color: #ce9178; }
+    .json-number { color: #b5cea8; }
+    .json-boolean { color: #569cd6; }
+    .json-null { color: #808080; }
+    
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #d9d9d9;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .toggle-switch.active {
+      background: #1890ff;
+    }
+    
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .toggle-switch.active::after {
+      transform: translateX(20px);
+    }
+    
+    .preview-hidden .json-preview-content {
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .form-row {
+        flex-direction: column;
+      }
+      
+      .form-item.half,
+      .form-item.third {
+        flex: 1;
+      }
+      
+      .config-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="layout-header">
+      <div class="logo">
+        <div class="logo-icon"></div>
+        <span>基层智治综合应用系统</span>
+      </div>
+    </header>
+    
+    <div class="layout-body">
+      <aside class="layout-sidebar scrollbar">
+        <nav class="sidebar">
+          <ul class="sidebar-menu">
+            <li class="sidebar-menu-item active">
+              <a href="index.html">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>指标配置</span>
+              </a>
+            </li>
+            <li class="sidebar-menu-item">
+              <a href="template-manager.html">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>指标模板</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+      
+      <div class="layout-content">
+        <div class="tree-panel">
+          <div class="tree-header">
+            <span class="tree-header-title">指标类型</span>
+          </div>
+          <div class="tree-content scrollbar" id="tree-container">
+            <ul class="tree-node">
+              <li class="tree-node-item has-children expanded">
+                <a href="javascript:void(0)">
+                  <span class="tree-icon"></span>
+                  <span class="tree-label">大屏指标</span>
+                </a>
+                <ul class="tree-node-children">
+                  <li class="tree-node-item">
+                    <a href="javascript:void(0)">
+                      <span class="tree-icon"></span>
+                      <span class="tree-label">浙江省基层智治综合应用首页</span>
+                    </a>
+                  </li>
+                  <li class="tree-node-item has-children expanded">
+                    <a href="javascript:void(0)">
+                      <span class="tree-icon"></span>
+                      <span class="tree-label">社会工作服务</span>
+                    </a>
+                    <ul class="tree-node-children">
+                      <li class="tree-node-item">
+                        <a href="javascript:void(0)">
+                          <span class="tree-icon"></span>
+                          <span class="tree-label">新经济组织</span>
+                        </a>
+                      </li>
+                      <li class="tree-node-item has-children expanded">
+                        <a href="javascript:void(0)">
+                          <span class="tree-icon"></span>
+                          <span class="tree-label">新社会组织</span>
+                        </a>
+                        <ul class="tree-node-children">
+                          <li class="tree-node-item has-children expanded">
+                            <a href="javascript:void(0)">
+                              <span class="tree-icon"></span>
+                              <span class="tree-label">社会组织情况</span>
+                            </a>
+                            <ul class="tree-node-children">
+                              <li class="tree-node-item active" data-template-id="industry-association">
+                                <a href="javascript:void(0)">
+                                  <span class="tree-icon"></span>
+                                  <span class="tree-label">行业协会商会</span>
+                                </a>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <main class="layout-main scrollbar">
+          <nav class="breadcrumb">
+            <span class="breadcrumb-item"><a href="javascript:void(0)">系统管理</a></span>
+            <span class="breadcrumb-item"><a href="javascript:void(0)">指标管理</a></span>
+            <span class="breadcrumb-item">指标配置</span>
+          </nav>
+          
+          <div class="config-panel">
+            <div class="config-header">
+              <div class="config-header-left">
+                <h1 style="font-size: 18px; font-weight: 600; color: rgba(0, 0, 0, 0.85); margin: 0;">配置</h1>
+              </div>
+              <div class="config-header-right">
+                <button class="btn btn-default" id="btn-cancel">关闭</button>
+                <button class="btn btn-primary" id="btn-submit">提交</button>
+              </div>
+            </div>
+            
+            <div class="config-content">
+              <form id="config-form" class="config-form">
+                <div class="form-section">
+                  <div class="form-section-title">基本信息</div>
+                  
+                  <div class="form-item">
+                    <label class="form-item-label">
+                      <span class="required">*</span>
+                      行政区划名称
+                    </label>
+                    <select name="regionName" class="form-control form-select" required>
+                      <option value="浙政钉">浙政钉</option>
+                      <option value="杭州市">杭州市</option>
+                      <option value="宁波市">宁波市</option>
+                      <option value="温州市">温州市</option>
+                      <option value="嘉兴市">嘉兴市</option>
+                      <option value="湖州市">湖州市</option>
+                      <option value="绍兴市">绍兴市</option>
+                      <option value="金华市">金华市</option>
+                      <option value="衢州市">衢州市</option>
+                      <option value="舟山市">舟山市</option>
+                      <option value="台州市">台州市</option>
+                      <option value="丽水市">丽水市</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="form-section">
+                  <div class="form-section-title">指标模板</div>
+                  
+                  <div class="form-item">
+                    <label class="form-item-label">
+                      <span class="required">*</span>
+                      选择指标模板
+                    </label>
+                    <select name="indicatorType" id="indicatorType" class="form-control form-select" required>
+                      <option value="">请选择指标模板</option>
+                    </select>
+                    <div class="form-item-hint" id="type-description">请选择指标模板，系统将根据模板显示对应的配置表单</div>
+                  </div>
+                </div>
+                
+                <div class="form-section" id="dynamic-form-section" style="display: none;">
+                  <div class="form-section-title">指标值配置</div>
+                  <div id="dynamic-form-content"></div>
+                </div>
+                
+                <div class="json-preview-panel" id="json-preview-panel" style="display: none;">
+                  <div class="json-preview-header">
+                    <span class="json-preview-title">生成的JSON数据</span>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                      <button type="button" class="btn btn-sm btn-default" id="btn-copy-json">复制JSON</button>
+                      <span class="json-preview-toggle" id="preview-toggle">收起</span>
+                    </div>
+                  </div>
+                  <div class="json-preview-content">
+                    <pre id="json-preview"></pre>
+                  </div>
+                </div>
+                
+                <div class="form-section">
+                  <div class="form-section-title">其他配置</div>
+                  
+                  <div class="form-row">
+                    <div class="form-item half">
+                      <label class="form-item-label">
+                        指标值示例
+                        <span class="optional">（JSON格式）</span>
+                      </label>
+                      <textarea 
+                        name="indicatorExample" 
+                        class="form-control form-textarea"
+                        placeholder='{"orgTotal": 0, "data": [], "partyTotal": 0, "partyPer": 0}'
+                      >{}</textarea>
+                    </div>
+                    
+                    <div class="form-item half">
+                      <label class="form-item-label">
+                        单位
+                      </label>
+                      <input type="text" name="unit" class="form-control" value="null" placeholder="请输入单位">
+                    </div>
+                  </div>
+                  
+                  <div class="form-item">
+                    <label class="form-item-label">
+                      <span class="required">*</span>
+                      上屏方式
+                    </label>
+                    <select name="displayMode" class="form-control form-select" required>
+                      <option value="manual">指标录入</option>
+                      <option value="auto">自动采集</option>
+                      <option value="api">API接口</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="form-footer">
+                  <button type="button" class="btn btn-danger">重置</button>
+                  <button type="button" class="btn btn-default">保存草稿</button>
+                  <button type="submit" class="btn btn-primary">提交配置</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  
+  <script src="src/common/js/common.js"></script>
+  <script src="src/common/js/schema-form.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const indicatorType = document.getElementById('indicatorType');
+      const typeDescription = document.getElementById('type-description');
+      const dynamicSection = document.getElementById('dynamic-form-section');
+      const dynamicContent = document.getElementById('dynamic-form-content');
+      const preview = document.getElementById('json-preview');
+      const previewPanel = document.getElementById('json-preview-panel');
+      const previewToggle = document.getElementById('preview-toggle');
+      const btnCopyJson = document.getElementById('btn-copy-json');
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnCancel = document.getElementById('btn-cancel');
+      const form = document.getElementById('config-form');
+      
+      let currentSchema = null;
+      
+      function populateTemplateSelect() {
+        const templates = SchemaForm.getAllTemplates();
+        let html = '<option value="">请选指标模板</option>';
+        html += templates.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        html += '<option value="custom">自定义JSON</option>';
+        indicatorType.innerHTML = html;
+      }
+      
+      function initTreeEvents() {
+        const treeLinks = document.querySelectorAll('#tree-container .tree-node-item a');
+        treeLinks.forEach(link => {
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const item = this.parentElement;
+            
+            if (item.classList.contains('has-children')) {
+              item.classList.toggle('expanded');
+            }
+            
+            document.querySelectorAll('#tree-container .tree-node-item').forEach(node => {
+              node.classList.remove('active');
+            });
+            item.classList.add('active');
+            
+            const templateId = item.getAttribute('data-template-id');
+            if (templateId) {
+              indicatorType.value = templateId;
+              indicatorType.dispatchEvent(new Event('change'));
+            }
+          });
+        });
+      }
+      
+      function updatePreview() {
+        const type = indicatorType.value;
+        if (!type || type === 'custom') {
+          previewPanel.style.display = 'none';
+          return;
+        }
+        
+        previewPanel.style.display = 'block';
+        const jsonData = SchemaForm.generateJson(dynamicContent, currentSchema);
+        preview.innerHTML = Utils.highlightJson(jsonData);
+      }
+      
+      function renderCustomJsonForm() {
+        typeDescription.textContent = '适用于特殊格式的指标数据，需手动编写JSON';
+        dynamicSection.style.display = 'block';
+        dynamicContent.innerHTML = `
+          <div class="form-item">
+            <label class="form-item-label">
+              <span class="required">*</span>
+              JSON数据
+            </label>
+            <textarea name="customJson" class="form-control form-textarea json-textarea" required placeholder='{"key": "value"}'>{
+  "key": "value"
+}</textarea>
+            <div class="form-item-hint">请输入有效的JSON格式数据</div>
+          </div>
+        `;
+        currentSchema = null;
+      }
+      
+      indicatorType.addEventListener('change', function() {
+        const type = this.value;
+        
+        if (!type) {
+          dynamicSection.style.display = 'none';
+          previewPanel.style.display = 'none';
+          typeDescription.textContent = '请选择指标模板，系统将根据模板显示对应的配置表单';
+          currentSchema = null;
+          return;
+        }
+        
+        if (type === 'custom') {
+          renderCustomJsonForm();
+          return;
+        }
+        
+        const template = SchemaForm.getTemplateById(type);
+        if (template) {
+          typeDescription.textContent = template.description;
+          currentSchema = template.schema;
+          SchemaForm.renderForm(template.schema, dynamicContent);
+          dynamicSection.style.display = 'block';
+          updatePreview();
+        }
+      });
+      
+      dynamicContent.addEventListener('input', Utils.debounce(function() {
+        if (currentSchema) {
+          updatePreview();
+        }
+      }, 300));
+      
+      previewToggle.addEventListener('click', function() {
+        previewPanel.classList.toggle('preview-hidden');
+        previewToggle.textContent = previewPanel.classList.contains('preview-hidden') ? '展开' : '收起';
+      });
+      
+      btnCopyJson.addEventListener('click', async function() {
+        const type = indicatorType.value;
+        
+        if (type === 'custom') {
+          const jsonString = dynamicContent.querySelector('textarea')?.value || '';
+          const success = await Utils.copyToClipboard(jsonString);
+          if (success) {
+            Utils.showToast('JSON已复制到剪贴板', 'success');
+          } else {
+            Utils.showToast('复制失败', 'error');
+          }
+          return;
+        }
+        
+        const jsonData = SchemaForm.generateJson(dynamicContent, currentSchema);
+        const jsonString = Utils.formatJson(jsonData, 2);
+        
+        const success = await Utils.copyToClipboard(jsonString);
+        if (success) {
+          Utils.showToast('JSON已复制到剪贴板', 'success');
+        } else {
+          Utils.showToast('复制失败', 'error');
+        }
+      });
+      
+      btnSubmit.addEventListener('click', function() {
+        const type = indicatorType.value;
+        if (!type) {
+          Utils.showToast('请选择指标类型', 'warning');
+          return;
+        }
+        
+        let jsonData;
+        if (type === 'custom') {
+          const jsonString = dynamicContent.querySelector('textarea')?.value || '';
+          try {
+            jsonData = JSON.parse(jsonString);
+          } catch {
+            Utils.showToast('无效的JSON格式', 'error');
+            return;
+          }
+        } else {
+          jsonData = SchemaForm.generateJson(dynamicContent, currentSchema);
+        }
+        
+        console.log('Submit data:', jsonData);
+        Utils.showToast('配置已提交', 'success');
+      });
+      
+      btnCancel.addEventListener('click', function() {
+        Utils.showToast('操作已取消', 'info');
+      });
+      
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const type = indicatorType.value;
+        if (!type) {
+          Utils.showToast('请选择指标类型', 'warning');
+          return;
+        }
+        
+        if (Form.validate(this)) {
+          let jsonData;
+          if (type === 'custom') {
+            const jsonString = dynamicContent.querySelector('textarea')?.value || '';
+            try {
+              jsonData = JSON.parse(jsonString);
+            } catch {
+              Utils.showToast('无效的JSON格式', 'error');
+              return;
+            }
+          } else {
+            jsonData = SchemaForm.generateJson(dynamicContent, currentSchema);
+          }
+          console.log('Form data:', jsonData);
+          Utils.showToast('配置提交成功', 'success');
+        } else {
+          Utils.showToast('请填写必填项', 'warning');
+        }
+      });
+      
+      populateTemplateSelect();
+      initTreeEvents();
+    });
+  </script>
+</body>
+</html>
