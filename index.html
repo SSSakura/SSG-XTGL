@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基层智治综合应用系统 - 指标配置</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; color: #333; background: #f5f5f5; }
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 200px; background: linear-gradient(180deg, #001529 0%, #001a33 100%); color: #fff; display: flex; flex-direction: column; }
+    .sidebar-logo { padding: 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo-text { font-size: 14px; font-weight: 600; }
+    .sidebar-menu { list-style: none; padding: 8px 0; }
+    .sidebar-menu-item { position: relative; }
+    .sidebar-menu-item a { display: flex; align-items: center; padding: 10px 16px; color: rgba(255,255,255,0.85); text-decoration: none; transition: all 0.2s; font-size: 13px; }
+    .sidebar-menu-item a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .sidebar-menu-item.active a { background: rgba(24,144,255,0.15); color: #1890ff; }
+    .sidebar-menu-item.active a::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(180deg, #1890ff 0%, #40a9ff 100%); border-radius: 0 2px 2px 0; }
+    .sidebar-icon { width: 16px; height: 16px; margin-right: 10px; flex-shrink: 0; }
+    .main-content { flex: 1; display: flex; flex-direction: column; }
+    .header { height: 64px; background: linear-gradient(90deg, #1890ff 0%, #096dd9 100%); display: flex; align-items: center; padding: 0 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .header-title { color: #fff; font-size: 16px; font-weight: 600; }
+    .breadcrumb { display: flex; align-items: center; margin-left: auto; color: rgba(255,255,255,0.85); font-size: 13px; }
+    .breadcrumb a { color: rgba(255,255,255,0.85); text-decoration: none; }
+    .breadcrumb a:hover { color: #fff; }
+    .breadcrumb-separator { margin: 0 8px; }
+    .content-wrapper { flex: 1; display: flex; padding: 24px; gap: 24px; overflow: hidden; }
+    .tree-panel { width: 280px; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column; flex-shrink: 0; }
+    .tree-header { padding: 12px 16px; border-bottom: 1px solid #e8e8e8; background: #fafafa; border-radius: 6px 6px 0 0; }
+    .tree-header-title { font-size: 14px; font-weight: 600; color: rgba(0,0,0,0.85); display: flex; align-items: center; gap: 8px; }
+    .tree-header-title::before { content: ''; width: 3px; height: 14px; background: linear-gradient(180deg, #1890ff 0%, #40a9ff 100%); border-radius: 2px; }
+    .tree-content { flex: 1; overflow-y: auto; padding: 8px; }
+    .tree-node { list-style: none; padding: 0; margin: 0; }
+    .tree-node-item { position: relative; padding: 2px 0; }
+    .tree-node-item a { display: flex; align-items: center; padding: 6px 8px; color: rgba(0,0,0,0.65); text-decoration: none; font-size: 13px; border-radius: 4px; transition: all 0.2s; }
+    .tree-node-item a:hover { background: rgba(24,144,255,0.08); color: #1890ff; }
+    .tree-node-item.active > a { background: rgba(24,144,255,0.12); color: #1890ff; }
+    .tree-node-item.active > a::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 2px; height: 12px; background: #1890ff; border-radius: 0 2px 2px 0; }
+    .tree-icon { width: 14px; height: 14px; margin-right: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .tree-icon::before { content: ''; width: 6px; height: 6px; border: 1.5px solid #999; border-radius: 50%; background: #fff; }
+    .tree-node-item.has-children > a .tree-icon::before { content: ''; width: 0; height: 0; border-left: 4px solid rgba(0,0,0,0.65); border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-radius: 0; transition: transform 0.2s; }
+    .tree-node-item.has-children.expanded > a .tree-icon::before { transform: rotate(90deg); }
+    .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tree-node-children { display: none; padding-left: 16px; }
+    .tree-node-item.expanded > .tree-node-children { display: block; }
+    .tree-node-children .tree-icon::before { width: 4px; height: 4px; }
+    .config-panel { flex: 1; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; display: flex; flex-direction: column; }
+    .config-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #e8e8e8; background: #fafafa; }
+    .config-title { font-size: 15px; font-weight: 600; color: rgba(0,0,0,0.85); }
+    .config-actions { display: flex; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 16px; font-size: 14px; font-weight: 500; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(180deg, #1890ff 0%, #096dd9 100%); color: #fff; box-shadow: 0 2px 8px rgba(24,144,255,0.3); }
+    .btn-primary:hover { background: linear-gradient(180deg, #40a9ff 0%, #1890ff 100%); box-shadow: 0 4px 12px rgba(24,144,255,0.4); }
+    .btn-default { background: #fff; color: rgba(0,0,0,0.65); border: 1px solid #d9d9d9; }
+    .btn-default:hover { background: #f5f5f5; border-color: #1890ff; color: #1890ff; }
+    .config-body { flex: 1; overflow-y: auto; padding: 24px; }
+    .form-section { margin-bottom: 24px; }
+    .form-section-title { font-size: 14px; font-weight: 600; color: rgba(0,0,0,0.85); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .form-section-title::before { content: ''; width: 3px; height: 14px; background: linear-gradient(180deg, #1890ff 0%, #40a9ff 100%); border-radius: 2px; }
+    .form-item { flex: 1; margin-bottom: 16px; }
+    .form-item-label { display: block; font-size: 13px; font-weight: 500; color: rgba(0,0,0,0.85); margin-bottom: 8px; }
+    .required { color: #ff4d4f; margin-right: 4px; }
+    .form-control { width: 100%; padding: 8px 12px; font-size: 14px; border: 1px solid #d9d9d9; border-radius: 4px; background: #fff; transition: all 0.2s; }
+    .form-control:focus { outline: none; border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24,144,255,0.2); }
+    .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; padding-right: 32px; }
+    .form-textarea { min-height: 120px; resize: vertical; }
+    .form-item-hint { font-size: 12px; color: rgba(0,0,0,0.5); margin-top: 6px; }
+    .data-table-wrapper { margin-bottom: 16px; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e8e8e8; }
+    .data-table th { background: #f5f5f5; font-weight: 600; font-size: 13px; color: rgba(0,0,0,0.85); }
+    .data-table td { font-size: 13px; }
+    .btn-add-row { padding: 4px 12px; font-size: 12px; margin-bottom: 12px; }
+    .btn-remove-row { padding: 2px 8px; font-size: 12px; color: #ff4d4f; border-color: #ff4d4f; }
+    .btn-remove-row:hover { background: #fff2f0; color: #ff4d4f; }
+    .json-preview-panel { margin-top: 16px; border: 1px solid #d9d9d9; border-radius: 6px; overflow: hidden; }
+    .json-preview-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #2d3748; border-bottom: 1px solid #4a5568; }
+    .json-preview-title { font-size: 13px; font-weight: 500; color: #e2e8f0; }
+    .json-preview-toggle { font-size: 12px; color: #90cdf4; cursor: pointer; }
+    .json-preview-content { padding: 16px; background: #1a202c; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px; line-height: 1.6; color: #e2e8f0; white-space: pre-wrap; word-break: break-all; }
+    .json-key { color: #f6ad55; }
+    .json-string { color: #48bb78; }
+    .json-number { color: #90cdf4; }
+    .json-boolean { color: #9f7aea; }
+    .json-null { color: #a0aec0; }
+    .scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar::-webkit-scrollbar-thumb { background: #d9d9d9; border-radius: 3px; }
+    .scrollbar::-webkit-scrollbar-thumb:hover { background: #bfbfbf; }
+    .preview-hidden .json-preview-content { max-height: 0; padding: 0 16px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div style="width:32px;height:32px;background:#1890ff;border-radius:6px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:18px;height:18px;">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+        </div>
+        <div class="sidebar-logo-text">基层智治综合应用系统</div>
+      </div>
+      <nav>
+        <ul class="sidebar-menu">
+          <li class="sidebar-menu-item active">
+            <a href="index.html">
+              <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <span>指标配置</span>
+            </a>
+          </li>
+          <li class="sidebar-menu-item">
+            <a href="template-manager.html">
+              <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>指标模板</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+    <main class="main-content">
+      <header class="header">
+        <div class="header-title">指标配置</div>
+        <div class="breadcrumb">
+          <a href="#">系统管理</a>
+          <span class="breadcrumb-separator">/</span>
+          <a href="#">指标管理</a>
+          <span class="breadcrumb-separator">/</span>
+          <span>指标配置</span>
+        </div>
+      </header>
+      <div class="content-wrapper">
+        <div class="tree-panel">
+          <div class="tree-header">
+            <span class="tree-header-title">指标类型</span>
+          </div>
+          <div class="tree-content scrollbar" id="tree-container">
+            <ul class="tree-node">
+              <li class="tree-node-item has-children expanded">
+                <a href="javascript:void(0)">
+                  <span class="tree-icon"></span>
+                  <span class="tree-label">大屏指标</span>
+                </a>
+                <ul class="tree-node-children">
+                  <li class="tree-node-item">
+                    <a href="javascript:void(0)">
+                      <span class="tree-icon"></span>
+                      <span class="tree-label">浙江省基层智治综合应用首页</span>
+                    </a>
+                  </li>
+                  <li class="tree-node-item has-children expanded">
+                    <a href="javascript:void(0)">
+                      <span class="tree-icon"></span>
+                      <span class="tree-label">社会工作服务</span>
+                    </a>
+                    <ul class="tree-node-children">
+                      <li class="tree-node-item">
+                        <a href="javascript:void(0)">
+                          <span class="tree-icon"></span>
+                          <span class="tree-label">新经济组织</span>
+                        </a>
+                      </li>
+                      <li class="tree-node-item has-children expanded">
+                        <a href="javascript:void(0)">
+                          <span class="tree-icon"></span>
+                          <span class="tree-label">新社会组织</span>
+                        </a>
+                        <ul class="tree-node-children">
+                          <li class="tree-node-item has-children expanded">
+                            <a href="javascript:void(0)">
+                              <span class="tree-icon"></span>
+                              <span class="tree-label">社会组织情况</span>
+                            </a>
+                            <ul class="tree-node-children">
+                              <li class="tree-node-item active" data-template-id="industry-association">
+                                <a href="javascript:void(0)">
+                                  <span class="tree-icon"></span>
+                                  <span class="tree-label">行业协会商会</span>
+                                </a>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <main class="config-panel scrollbar">
+          <div class="config-header">
+            <span class="config-title">配置</span>
+            <div class="config-actions">
+              <button class="btn btn-default" id="btn-cancel">关闭</button>
+              <button class="btn btn-primary" id="btn-submit">提交</button>
+            </div>
+          </div>
+          <div class="config-body">
+            <form id="config-form">
+              <div class="form-section">
+                <div class="form-section-title">基本信息</div>
+                <div class="form-item">
+                  <label class="form-item-label">
+                    <span class="required">*</span>
+                    行政区划名称
+                  </label>
+                  <select name="regionName" class="form-control form-select" required>
+                    <option value="浙政钉">浙政钉</option>
+                    <option value="杭州市">杭州市</option>
+                    <option value="宁波市">宁波市</option>
+                    <option value="温州市">温州市</option>
+                    <option value="嘉兴市">嘉兴市</option>
+                    <option value="湖州市">湖州市</option>
+                    <option value="绍兴市">绍兴市</option>
+                    <option value="金华市">金华市</option>
+                    <option value="衢州市">衢州市</option>
+                    <option value="舟山市">舟山市</option>
+                    <option value="台州市">台州市</option>
+                    <option value="丽水市">丽水市</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-section">
+                <div class="form-section-title">指标模板</div>
+                <div class="form-item">
+                  <label class="form-item-label">
+                    <span class="required">*</span>
+                    选择指标模板
+                  </label>
+                  <select name="indicatorType" id="indicatorType" class="form-control form-select" required>
+                    <option value="">请选择指标模板</option>
+                  </select>
+                  <div class="form-item-hint" id="type-description">请选择指标模板，系统将根据模板显示对应的配置表单</div>
+                </div>
+              </div>
+              <div class="form-section" id="dynamic-form-section" style="display:none;">
+                <div class="form-section-title">指标值配置</div>
+                <div id="dynamic-form-content"></div>
+              </div>
+              <div class="form-section">
+                <div class="form-section-title">JSON预览</div>
+                <div class="json-preview-panel" id="json-preview-panel" style="display:none;">
+                  <div class="json-preview-header">
+                    <span class="json-preview-title">生成的JSON数据</span>
+                    <span class="json-preview-toggle" id="preview-toggle">收起</span>
+                  </div>
+                  <div class="json-preview-content" id="json-preview"></div>
+                </div>
+                <button type="button" class="btn btn-default" id="btn-copy-json" style="margin-top:12px;display:none;">复制JSON</button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </main>
+  </div>
+  <script>
+    const SchemaForm = {
+      templates: [
+        {
+          id: 'population',
+          name: '人口统计',
+          description: '适用于常住人口、户籍人口等人口数据统计',
+          schema: {
+            total: { type: 'number', label: '总人口', required: true, placeholder: '请输入总人口数', defaultValue: 5850000 },
+            male: { type: 'number', label: '男性人口', required: true, placeholder: '请输入男性人口数', defaultValue: 2980000 },
+            female: { type: 'number', label: '女性人口', required: true, placeholder: '请输入女性人口数', defaultValue: 2870000 },
+            urban: { type: 'number', label: '城镇人口', required: true, placeholder: '请输入城镇人口数', defaultValue: 3510000 },
+            rural: { type: 'number', label: '农村人口', required: true, placeholder: '请输入农村人口数', defaultValue: 2340000 },
+            growthRate: { type: 'number', label: '增长率(%)', required: false, placeholder: '请输入增长率', min: -10, max: 10, defaultValue: 0.5 }
+          }
+        },
+        {
+          id: 'industry-association',
+          name: '行业协会商会',
+          description: '适用于行业协会、商会等社会组织数据统计',
+          schema: {
+            orgTotal: { type: 'number', label: '组织机构总数', required: true, placeholder: '请输入组织机构总数', defaultValue: 6949 },
+            partyTotal: { type: 'number', label: '党组织数量', required: true, placeholder: '请输入党组织数量', defaultValue: 1248 },
+            partyPer: { type: 'number', label: '党组织覆盖率(%)', required: true, placeholder: '请输入党组织覆盖率', min: 0, max: 100, defaultValue: 30 },
+            data: { type: 'table', label: '数据明细', required: true, columns: ['名称', '数值', '单位'], defaultRows: [
+              { name: '行业协会', value: 4373, unit: '家' },
+              { name: '商会', value: 2576, unit: '家' }
+            ]}
+          }
+        }
+      ],
+      getTemplateById: function(id) { return this.templates.find(t => t.id === id); },
+      getAllTemplates: function() { return this.templates; },
+      renderForm: function(schema, container) {
+        let html = '';
+        for (const [key, field] of Object.entries(schema)) {
+          html += field.type === 'table' ? this.renderTableField(key, field) : this.renderField(key, field);
+        }
+        container.innerHTML = html;
+      },
+      renderField: function(key, field) {
+        const required = field.required ? 'required' : '';
+        const min = field.min !== undefined ? `min="${field.min}"` : '';
+        const max = field.max !== undefined ? `max="${field.max}"` : '';
+        const defaultValue = field.defaultValue !== undefined ? field.defaultValue : '';
+        if (field.type === 'textarea') {
+          return `<div class="form-item"><label class="form-item-label">${field.required ? '<span class="required">*</span>' : ''}${field.label}</label><textarea name="${key}" class="form-control form-textarea" ${required} placeholder="${field.placeholder || ''}">${defaultValue}</textarea></div>`;
+        } else if (field.type === 'number') {
+          return `<div class="form-item"><label class="form-item-label">${field.required ? '<span class="required">*</span>' : ''}${field.label}</label><input type="number" name="${key}" class="form-control" ${required} ${min} ${max} placeholder="${field.placeholder || ''}" value="${defaultValue}"></div>`;
+        } else {
+          return `<div class="form-item"><label class="form-item-label">${field.required ? '<span class="required">*</span>' : ''}${field.label}</label><input type="text" name="${key}" class="form-control" ${required} placeholder="${field.placeholder || ''}" value="${defaultValue}"></div>`;
+        }
+      },
+      renderTableField: function(key, field) {
+        const defaultRows = field.defaultRows || [{ name: '', value: '', unit: '' }];
+        let rowsHtml = '';
+        defaultRows.forEach((row, index) => {
+          rowsHtml += `<tr>${field.columns.map((col, colIndex) => `<td><input type="${colIndex === 1 ? 'number' : 'text'}" name="${key}[${index}][${['name', 'value', 'unit'][colIndex]}]" class="form-control" placeholder="${col}" value="${row[['name', 'value', 'unit'][colIndex]] || ''}" style="width:100%;"></td>`).join('')}<td><button type="button" class="btn btn-remove-row" onclick="removeTableRow(this)" ${defaultRows.length === 1 ? 'disabled' : ''}>删除</button></td></tr>`;
+        });
+        return `<div class="form-item"><label class="form-item-label">${field.required ? '<span class="required">*</span>' : ''}${field.label}</label><button type="button" class="btn btn-primary btn-add-row" onclick="addTableRow('${key}')">新增数据项</button><div class="data-table-wrapper"><table class="data-table"><thead><tr>${field.columns.map(col => `<th>${col}</th>`).join('')}<th>操作</th></tr></thead><tbody id="table-body-${key}">${rowsHtml}</tbody></table></div></div>`;
+      },
+      generateJson: function(container, schema) {
+        const result = {};
+        for (const [key, field] of Object.entries(schema)) {
+          if (field.type === 'table') {
+            const rows = [];
+            const tableBody = container.querySelector(`#table-body-${key}`);
+            if (tableBody) {
+              tableBody.querySelectorAll('tr').forEach(tr => {
+                const row = {};
+                tr.querySelectorAll('input').forEach((input, index) => {
+                  const colKey = ['name', 'value', 'unit'][index];
+                  row[colKey] = input.type === 'number' ? parseInt(input.value) || 0 : input.value;
+                });
+                rows.push(row);
+              });
+            }
+            result[key] = rows;
+          } else {
+            const input = container.querySelector(`[name="${key}"]`);
+            if (input) {
+              result[key] = field.type === 'number' ? parseInt(input.value) || 0 : input.value;
+            }
+          }
+        }
+        return result;
+      }
+    };
+    const Utils = {
+      formatJson: function(obj, indent = 2) { return JSON.stringify(obj, null, indent); },
+      highlightJson: function(obj) {
+        return this.formatJson(obj)
+          .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+          .replace(/: "([^"]+)"/g, ': <span class="json-string">"$1"</span>')
+          .replace(/: (\d+)/g, ': <span class="json-number">$1</span>')
+          .replace(/: (true|false)/g, ': <span class="json-boolean">$1</span>')
+          .replace(/: null/g, ': <span class="json-null">null</span>');
+      },
+      copyToClipboard: async function(text) {
+        try { await navigator.clipboard.writeText(text); return true; }
+        catch {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          return true;
+        }
+      },
+      debounce: function(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => { clearTimeout(timeout); func(...args); };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      },
+      showToast: function(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.style.cssText = `position:fixed;top:80px;right:24px;padding:12px 20px;border-radius:4px;color:#fff;font-size:14px;z-index:10000;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:slideIn 0.3s ease;`;
+        const colors = { success: '#52c41a', error: '#ff4d4f', warning: '#faad14', info: '#1890ff' };
+        toast.style.background = colors[type] || colors.info;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.animation = 'slideOut 0.3s ease'; setTimeout(() => document.body.removeChild(toast), 300); }, 3000);
+      }
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+      const indicatorType = document.getElementById('indicatorType');
+      const typeDescription = document.getElementById('type-description');
+      const dynamicSection = document.getElementById('dynamic-form-section');
+      const dynamicContent = document.getElementById('dynamic-form-content');
+      const preview = document.getElementById('json-preview');
+      const previewPanel = document.getElementById('json-preview-panel');
+      const previewToggle = document.getElementById('preview-toggle');
+      const btnCopyJson = document.getElementById('btn-copy-json');
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnCancel = document.getElementById('btn-cancel');
+      let currentSchema = null;
+      function populateTemplateSelect() {
+        const templates = SchemaForm.getAllTemplates();
+        let html = '<option value="">请选择指标模板</option>';
+        html += templates.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        html += '<option value="custom">自定义JSON</option>';
+        indicatorType.innerHTML = html;
+      }
+      function initTreeEvents() {
+        document.querySelectorAll('#tree-container .tree-node-item a').forEach(link => {
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const item = this.parentElement;
+            if (item.classList.contains('has-children')) item.classList.toggle('expanded');
+            document.querySelectorAll('#tree-container .tree-node-item').forEach(node => node.classList.remove('active'));
+            item.classList.add('active');
+            const templateId = item.getAttribute('data-template-id');
+            if (templateId) { indicatorType.value = templateId; indicatorType.dispatchEvent(new Event('change')); }
+          });
+        });
+      }
+      function updatePreview() {
+        const type = indicatorType.value;
+        if (!type || type === 'custom') { previewPanel.style.display = 'none'; btnCopyJson.style.display = 'none'; return; }
+        previewPanel.style.display = 'block'; btnCopyJson.style.display = 'inline-flex';
+        preview.innerHTML = Utils.highlightJson(SchemaForm.generateJson(dynamicContent, currentSchema));
+      }
+      function renderCustomJsonForm() {
+        typeDescription.textContent = '适用于特殊格式的指标数据，需手动编写JSON';
+        dynamicSection.style.display = 'block';
+        dynamicContent.innerHTML = `<div class="form-item"><label class="form-item-label"><span class="required">*</span>JSON数据</label><textarea name="customJson" class="form-control form-textarea" required placeholder='{"key": "value"}'>{\n  "key": "value"\n}</textarea><div class="form-item-hint">请输入有效的JSON格式数据</div></div>`;
+        currentSchema = null;
+      }
+      indicatorType.addEventListener('change', function() {
+        const type = this.value;
+        if (!type) { dynamicSection.style.display = 'none'; previewPanel.style.display = 'none'; btnCopyJson.style.display = 'none'; typeDescription.textContent = '请选择指标模板，系统将根据模板显示对应的配置表单'; currentSchema = null; return; }
+        if (type === 'custom') { renderCustomJsonForm(); return; }
+        const template = SchemaForm.getTemplateById(type);
+        if (template) {
+          typeDescription.textContent = template.description;
+          currentSchema = template.schema;
+          SchemaForm.renderForm(template.schema, dynamicContent);
+          dynamicSection.style.display = 'block';
+          updatePreview();
+        }
+      });
+      dynamicContent.addEventListener('input', Utils.debounce(updatePreview, 300));
+      previewToggle.addEventListener('click', function() { previewPanel.classList.toggle('preview-hidden'); previewToggle.textContent = previewPanel.classList.contains('preview-hidden') ? '展开' : '收起'; });
+      btnCopyJson.addEventListener('click', async function() {
+        const type = indicatorType.value;
+        if (type === 'custom') {
+          const success = await Utils.copyToClipboard(dynamicContent.querySelector('textarea')?.value || '');
+          Utils.showToast(success ? 'JSON已复制到剪贴板' : '复制失败', success ? 'success' : 'error');
+          return;
+        }
+        const success = await Utils.copyToClipboard(Utils.formatJson(SchemaForm.generateJson(dynamicContent, currentSchema), 2));
+        Utils.showToast(success ? 'JSON已复制到剪贴板' : '复制失败', success ? 'success' : 'error');
+      });
+      btnSubmit.addEventListener('click', function() {
+        const type = indicatorType.value;
+        if (!type) { Utils.showToast('请选择指标模板', 'warning'); return; }
+        let jsonData;
+        if (type === 'custom') {
+          try { jsonData = JSON.parse(dynamicContent.querySelector('textarea')?.value || ''); }
+          catch { Utils.showToast('无效的JSON格式', 'error'); return; }
+        } else { jsonData = SchemaForm.generateJson(dynamicContent, currentSchema); }
+        console.log('Submit data:', jsonData);
+        Utils.showToast('配置已提交', 'success');
+      });
+      btnCancel.addEventListener('click', function() { Utils.showToast('操作已取消', 'info'); });
+      populateTemplateSelect();
+      initTreeEvents();
+    });
+    function addTableRow(tableKey) {
+      const tableBody = document.querySelector(`#table-body-${tableKey}`);
+      if (tableBody) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><input type="text" name="${tableKey}[new][name]" class="form-control" placeholder="名称" style="width:100%;"></td><td><input type="number" name="${tableKey}[new][value]" class="form-control" placeholder="数值" style="width:100%;"></td><td><input type="text" name="${tableKey}[new][unit]" class="form-control" placeholder="单位" style="width:100%;"></td><td><button type="button" class="btn btn-remove-row" onclick="removeTableRow(this)">删除</button></td>`;
+        tableBody.appendChild(tr);
+      }
+    }
+    function removeTableRow(btn) {
+      const tr = btn.parentElement.parentElement;
+      const tableBody = tr.parentElement;
+      if (tableBody.querySelectorAll('tr').length > 1) tableBody.removeChild(tr);
+    }
+  </script>
+  <style>
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+  </style>
+</body>
+</html>

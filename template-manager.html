@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指标模板管理</title>
+    <link rel="stylesheet" href="src/common/css/common.css">
+    <style>
+        .main-content {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+        .tree-panel {
+            width: 280px;
+            background: #f5f7fa;
+            border-right: 1px solid #e4e7ed;
+            display: flex;
+            flex-direction: column;
+        }
+        .tree-header {
+            padding: 16px;
+            border-bottom: 1px solid #e4e7ed;
+            background: #fff;
+        }
+        .tree-header h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .tree-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .template-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+        }
+        .template-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .template-header h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .add-btn {
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+        .add-btn:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transform: translateY(-1px);
+        }
+        .template-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .template-card {
+            background: #fafafa;
+            border: 1px solid #e4e7ed;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .template-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 12px rgba(102, 126, 234, 0.15);
+        }
+        .template-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
+        .template-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 8px;
+        }
+        .template-desc {
+            font-size: 12px;
+            color: #909399;
+            margin-bottom: 12px;
+        }
+        .template-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btn {
+            padding: 4px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            color: #606266;
+            transition: all 0.3s ease;
+        }
+        .action-btn.edit:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .action-btn.delete:hover {
+            border-color: #f56c6c;
+            color: #f56c6c;
+        }
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: #909399;
+        }
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .drawer-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+        .drawer-mask.show {
+            display: block;
+        }
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: #fff;
+            z-index: 1001;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer.show {
+            right: 0;
+        }
+        .drawer-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drawer-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .drawer-close {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: #f5f7fa;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            color: #909399;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .drawer-close:hover {
+            background: #e4e7ed;
+            color: #606266;
+        }
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .drawer-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e4e7ed;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-cancel {
+            background: #f5f7fa;
+            color: #606266;
+        }
+        .btn-cancel:hover {
+            background: #e4e7ed;
+        }
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+        .btn-confirm:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .form-item {
+            margin-bottom: 20px;
+        }
+        .form-item label {
+            display: block;
+            font-size: 13px;
+            color: #606266;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-item input,
+        .form-item textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #303133;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        .form-item input:focus,
+        .form-item textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+        .form-item textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        .json-preview {
+            background: #1e1e1e;
+            border-radius: 4px;
+            padding: 12px;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .json-preview pre {
+            margin: 0;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            color: #d4d4d4;
+        }
+        .json-preview .json-key { color: #9cdcfe; }
+        .json-preview .json-string { color: #ce9178; }
+        .json-preview .json-number { color: #b5cea8; }
+        .json-preview .json-boolean { color: #569cd6; }
+        .json-preview .json-null { color: #808080; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <h1>指标管理系统</h1>
+        </div>
+        <div class="header-right">
+            <span class="user-info">管理员</span>
+        </div>
+    </header>
+    <aside class="sidebar" id="sidebar">
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item active">
+                    <a href="index.html" class="nav-link">
+                        <i class="nav-icon">📊</i>
+                        <span class="nav-text">指标配置</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="template-manager.html" class="nav-link">
+                        <i class="nav-icon">📋</i>
+                        <span class="nav-text">指标模板</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="tree-panel">
+            <div class="tree-header">
+                <h3>指标类型</h3>
+            </div>
+            <div class="tree-container" id="treeContainer">
+            </div>
+        </div>
+        <div class="template-panel">
+            <div class="template-header">
+                <h3>模板列表</h3>
+                <button class="add-btn" id="addTemplateBtn">+ 新增模板</button>
+            </div>
+            <div class="template-list" id="templateList">
+            </div>
+        </div>
+    </main>
+    <div class="drawer-mask" id="drawerMask"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h3 id="drawerTitle">新增模板</h3>
+            <button class="drawer-close" id="drawerClose">×</button>
+        </div>
+        <div class="drawer-body">
+            <div class="form-item">
+                <label>模板名称</label>
+                <input type="text" id="templateName" placeholder="请输入模板名称">
+            </div>
+            <div class="form-item">
+                <label>模板描述</label>
+                <textarea id="templateDesc" placeholder="请输入模板描述"></textarea>
+            </div>
+            <div class="form-item">
+                <label>JSON Schema</label>
+                <textarea id="templateSchema" placeholder="请输入JSON Schema格式的模板定义"></textarea>
+            </div>
+            <div class="form-item">
+                <label>预览</label>
+                <div class="json-preview" id="jsonPreview">
+                    <pre>{}</pre>
+                </div>
+            </div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn btn-cancel" id="btnCancel">取消</button>
+            <button class="btn btn-confirm" id="btnConfirm">确定</button>
+        </div>
+    </div>
+    <script src="src/common/js/common.js"></script>
+    <script src="src/common/js/schema-form.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const treeContainer = document.getElementById('treeContainer');
+            const templateList = document.getElementById('templateList');
+            const addTemplateBtn = document.getElementById('addTemplateBtn');
+            const drawerMask = document.getElementById('drawerMask');
+            const drawer = document.getElementById('drawer');
+            const drawerTitle = document.getElementById('drawerTitle');
+            const drawerClose = document.getElementById('drawerClose');
+            const templateName = document.getElementById('templateName');
+            const templateDesc = document.getElementById('templateDesc');
+            const templateSchema = document.getElementById('templateSchema');
+            const jsonPreview = document.getElementById('jsonPreview');
+            const btnCancel = document.getElementById('btnCancel');
+            const btnConfirm = document.getElementById('btnConfirm');
+            let currentNodeId = null;
+            let editingTemplate = null;
+            const treeData = [
+                { id: '1', name: '行业协会商会', children: [] },
+                { id: '2', name: '民办非企业单位', children: [] },
+                { id: '3', name: '基金会', children: [] },
+                { id: '4', name: '社会团体', children: [] }
+            ];
+            function renderTree(data, container, level = 0) {
+                data.forEach(node => {
+                    const div = document.createElement('div');
+                    div.className = 'tree-node';
+                    div.dataset.id = node.id;
+                    div.style.paddingLeft = `${level * 20}px`;
+                    div.innerHTML = `
+                        <span class="tree-icon">📁</span>
+                        <span class="tree-name">${node.name}</span>
+                    `;
+                    div.addEventListener('click', function() {
+                        document.querySelectorAll('.tree-node').forEach(n => n.classList.remove('active'));
+                        div.classList.add('active');
+                        currentNodeId = node.id;
+                        loadTemplates(node.id);
+                    });
+                    container.appendChild(div);
+                    if (node.children && node.children.length > 0) {
+                        renderTree(node.children, container, level + 1);
+                    }
+                });
+            }
+            function loadTemplates(nodeId) {
+                const templates = SchemaForm.getTemplatesByNode(nodeId);
+                renderTemplateList(templates);
+            }
+            function renderTemplateList(templates) {
+                if (!templates || templates.length === 0) {
+                    templateList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">📭</div>
+                            <div>暂无模板</div>
+                        </div>
+                    `;
+                    return;
+                }
+                templateList.innerHTML = templates.map(template => `
+                    <div class="template-card" data-id="${template.id}">
+                        <div class="template-name">${template.name}</div>
+                        <div class="template-desc">${template.description || '暂无描述'}</div>
+                        <div class="template-actions">
+                            <button class="action-btn edit" onclick="editTemplate('${template.id}')">编辑</button>
+                            <button class="action-btn delete" onclick="deleteTemplate('${template.id}')">删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            function openDrawer(mode, template = null) {
+                if (mode === 'add') {
+                    drawerTitle.textContent = '新增模板';
+                    templateName.value = '';
+                    templateDesc.value = '';
+                    templateSchema.value = '';
+                    jsonPreview.innerHTML = '<pre>{}</pre>';
+                    editingTemplate = null;
+                } else {
+                    drawerTitle.textContent = '编辑模板';
+                    templateName.value = template.name;
+                    templateDesc.value = template.description || '';
+                    templateSchema.value = JSON.stringify(template.schema, null, 2);
+                    updatePreview(templateSchema.value);
+                    editingTemplate = template;
+                }
+                drawerMask.classList.add('show');
+                drawer.classList.add('show');
+            }
+            function closeDrawer() {
+                drawerMask.classList.remove('show');
+                drawer.classList.remove('show');
+            }
+            function updatePreview(jsonStr) {
+                try {
+                    const obj = JSON.parse(jsonStr);
+                    jsonPreview.innerHTML = '<pre>' + formatJson(obj) + '</pre>';
+                } catch (e) {
+                    jsonPreview.innerHTML = '<pre style="color: #f56c6c;">JSON格式错误</pre>';
+                }
+            }
+            function formatJson(obj) {
+                return JSON.stringify(obj, null, 2)
+                    .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+                    .replace(/: "([^"]+)"/g, ': <span class="json-string">"$1"</span>')
+                    .replace(/: (\d+)/g, ': <span class="json-number">$1</span>')
+                    .replace(/: (true|false)/g, ': <span class="json-boolean">$1</span>')
+                    .replace(/: null/g, ': <span class="json-null">null</span>');
+            }
+            addTemplateBtn.addEventListener('click', function() {
+                if (!currentNodeId) {
+                    Toast.show('请先选择左侧指标类型');
+                    return;
+                }
+                openDrawer('add');
+            });
+            drawerClose.addEventListener('click', closeDrawer);
+            drawerMask.addEventListener('click', closeDrawer);
+            btnCancel.addEventListener('click', closeDrawer);
+            btnConfirm.addEventListener('click', function() {
+                const name = templateName.value.trim();
+                const desc = templateDesc.value.trim();
+                const schemaStr = templateSchema.value.trim();
+                if (!name) {
+                    Toast.show('请输入模板名称');
+                    return;
+                }
+                if (!schemaStr) {
+                    Toast.show('请输入JSON Schema');
+                    return;
+                }
+                try {
+                    JSON.parse(schemaStr);
+                } catch (e) {
+                    Toast.show('JSON格式错误');
+                    return;
+                }
+                if (editingTemplate) {
+                    SchemaForm.updateTemplate(editingTemplate.id, {
+                        name,
+                        description: desc,
+                        schema: JSON.parse(schemaStr)
+                    });
+                    Toast.show('修改成功');
+                } else {
+                    SchemaForm.addTemplate({
+                        id: 'template_' + Date.now(),
+                        name,
+                        description: desc,
+                        schema: JSON.parse(schemaStr),
+                        nodeId: currentNodeId
+                    });
+                    Toast.show('添加成功');
+                }
+                closeDrawer();
+                loadTemplates(currentNodeId);
+            });
+            templateSchema.addEventListener('input', function(e) {
+                updatePreview(e.target.value);
+            });
+            window.editTemplate = function(id) {
+                const template = SchemaForm.getTemplate(id);
+                if (template) {
+                    openDrawer('edit', template);
+                }
+            };
+            window.deleteTemplate = function(id) {
+                if (confirm('确定要删除这个模板吗？')) {
+                    SchemaForm.deleteTemplate(id);
+                    loadTemplates(currentNodeId);
+                    Toast.show('删除成功');
+                }
+            };
+            renderTree(treeData, treeContainer);
+            if (treeData.length > 0) {
+                const firstNode = treeContainer.querySelector('.tree-node');
+                if (firstNode) {
+                    firstNode.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
