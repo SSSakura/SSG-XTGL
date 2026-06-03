@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>组织架构 - 基层智治综合应用系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f5f7fa; height: 100vh; overflow: hidden; }
+        
+        /* 顶部导航栏 */
+        .top-nav {
+            height: 56px;
+            background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .logo-section { 
+            display: flex; 
+            align-items: center; 
+            margin-right: 32px; 
+            padding-right: 24px;
+            border-right: 1px solid #e8e8e8;
+        }
+        .logo-icon { 
+            width: 36px; 
+            height: 36px; 
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%); 
+            border-radius: 8px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            font-size: 18px; 
+            margin-right: 12px;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        .system-name { font-size: 18px; font-weight: 600; color: #1f1f1f; letter-spacing: 0.5px; }
+        
+        .nav-tabs { display: flex; align-items: center; gap: 2px; flex: 1; }
+        .nav-tab {
+            padding: 10px 22px;
+            font-size: 14px;
+            color: #595959;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 4px;
+        }
+        .nav-tab.active { 
+            background: linear-gradient(135deg, #e6f7ff 0%, #d4efff 100%); 
+            color: #1890ff; 
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(24, 144, 255, 0.2);
+        }
+        .nav-tab:hover { 
+            background: #f0f5ff; 
+            color: #1890ff;
+        }
+        
+        .top-nav-right { display: flex; align-items: center; gap: 16px; }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f5f7fa;
+            border-radius: 4px;
+            padding: 6px 12px;
+            border: 1px solid #e8e8e8;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 140px;
+            font-size: 13px;
+            color: #333;
+        }
+        .search-box input::placeholder { color: #999; }
+        .search-box i { color: #999; font-size: 14px; }
+        .weather-icon { color: #999; font-size: 16px; cursor: pointer; }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .user-info:hover { background: #f5f7fa; }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e6f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* 页面标签栏 */
+        .page-tabs {
+            height: 42px;
+            background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            padding: 4px 16px;
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            gap: 4px;
+        }
+        .page-tab {
+            padding: 8px 20px 8px 14px;
+            font-size: 13px;
+            color: #595959;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 4px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            background: transparent;
+        }
+        .page-tab.active { 
+            background: white; 
+            color: #1890ff; 
+            border-bottom-color: #1890ff; 
+            font-weight: 500;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+        }
+        .page-tab:hover { 
+            background: rgba(24, 144, 255, 0.05);
+            color: #1890ff;
+        }
+        .page-tab .close { 
+            font-size: 12px; 
+            color: #999; 
+            opacity: 0.6; 
+            transition: all 0.2s;
+        }
+        .page-tab:hover .close { 
+            opacity: 1; 
+            color: #ff4d4f;
+        }
+        
+        /* 主内容区 */
+        .main-container {
+            margin-top: 96px;
+            display: flex;
+            height: calc(100vh - 96px);
+        }
+        
+        /* 左侧菜单 */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+            border-right: 1px solid #e8e8e8;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+        }
+        .breadcrumb {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e8e8e8;
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+        }
+        .breadcrumb a { color: #1890ff; text-decoration: none; }
+        .breadcrumb a:hover { text-decoration: underline; }
+        .breadcrumb .current { color: #262626; font-weight: 600; }
+        .breadcrumb i {
+            font-size: 14px;
+            color: #999;
+        }
+        
+        /* 组织架构树 */
+        .org-tree-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+        .tree-item {
+            display: block;
+        }
+        .tree-node {
+            display: flex;
+            align-items: center;
+            padding: 4px 4px 4px 0;
+            cursor: pointer;
+            font-size: 13px;
+            color: #333;
+            transition: background 0.2s;
+            min-height: 28px;
+        }
+        .tree-node:hover { background: #f5f7fa; }
+        .tree-node.active { background: #e6f7ff; color: #1890ff; }
+        .tree-node .indent {
+            display: inline-flex;
+            align-items: center;
+        }
+        .tree-node .expand-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #999;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .tree-node .expand-icon i {
+            transition: transform 0.2s;
+            font-size: 12px;
+        }
+        .tree-node .expand-icon.expanded i {
+            transform: rotate(90deg);
+        }
+        .tree-node .expand-icon.empty {
+            visibility: hidden;
+        }
+        .tree-node .node-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #666;
+            flex-shrink: 0;
+        }
+        .tree-node .node-name {
+            flex: 1;
+            padding: 2px 4px;
+            margin-left: 4px;
+        }
+        .tree-node.level-0 > .indent { width: 0; }
+        .tree-node.level-1 > .indent { width: 20px; }
+        .tree-node.level-2 > .indent { width: 40px; }
+        .tree-node.level-3 > .indent { width: 60px; }
+        .tree-node.level-4 > .indent { width: 80px; }
+        .tree-node.level-5 > .indent { width: 100px; }
+        .tree-node.level-6 > .indent { width: 120px; }
+        .tree-children {
+            display: none;
+        }
+        .tree-children.expanded {
+            display: block;
+        }
+        
+        /* 右侧内容区 */
+        .content-area {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f5f7fa;
+        }
+        
+        /* 内容头部 */
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e8e8e8;
+        }
+        .content-title { 
+            font-size: 18px; 
+            font-weight: 600; 
+            color: #1f1f1f;
+            letter-spacing: 0.5px;
+        }
+        .content-actions { display: flex; gap: 10px; }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%); 
+            color: white; 
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        .btn-primary:hover { 
+            background: linear-gradient(135deg, #096dd9 0%, #0050b3 100%); 
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(24, 144, 255, 0.3);
+        }
+        .btn-default { 
+            background: white; 
+            color: #595959; 
+            border: 1px solid #d9d9d9; 
+        }
+        .btn-default:hover { 
+            border-color: #1890ff; 
+            color: #1890ff; 
+            background: rgba(24, 144, 255, 0.03);
+        }
+        .btn-link { 
+            background: none; 
+            color: #1890ff; 
+            padding: 4px 8px; 
+            text-decoration: none; 
+            border-radius: 4px;
+        }
+        .btn-link:hover { 
+            text-decoration: underline;
+            background: rgba(24, 144, 255, 0.08);
+        }
+        
+        /* 搜索栏 */
+        .search-section {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e8e8e8;
+        }
+        .search-section input {
+            padding: 8px 14px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 220px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .search-section input:focus { 
+            border-color: #1890ff; 
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+        .search-section input::placeholder {
+            color: #bbb;
+        }
+        
+        /* 表格 */
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            border-collapse: collapse;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e8e8e8;
+            overflow: hidden;
+        }
+        .data-table thead {
+            background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+        }
+        .data-table th, .data-table td {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 13px;
+        }
+        .data-table th {
+            color: #666;
+            font-weight: 500;
+            border-bottom: 2px solid #e8e8e8;
+            white-space: nowrap;
+            position: relative;
+        }
+        .data-table th::after {
+            content: '';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 4px solid #ccc;
+        }
+        .data-table td { 
+            color: #333; 
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .data-table tr:hover td { 
+            background: #fafafa; 
+        }
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* 四板块卡片 */
+        .four-panel-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .panel-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e8e8e8;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #eef2f7 100%);
+            border-bottom: 1px solid #e0e6ed;
+        }
+        .panel-title { 
+            font-size: 14px; 
+            font-weight: 600; 
+            color: #262626; 
+            letter-spacing: 0.3px;
+        }
+        .panel-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel-expand {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 4px;
+        }
+        .panel-expand:hover {
+            background: rgba(0,0,0,0.05);
+            color: #1890ff;
+        }
+        .panel-expand.expanded {
+            transform: rotate(90deg);
+        }
+        .panel-body {
+            padding: 0;
+            background: #ffffff;
+        }
+        .panel-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            min-width: 600px;
+        }
+        .panel-table thead {
+            background: #fafafa;
+        }
+        .panel-table th { 
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #666; 
+            font-weight: 500; 
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+            white-space: nowrap;
+        }
+        .panel-table td { 
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #333; 
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .panel-table tr:hover { 
+            background: #fafafa; 
+        }
+        .panel-table tr:last-child td {
+            border-bottom: none;
+        }
+        .panel-add-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #1890ff;
+            cursor: pointer;
+            background: rgba(24, 144, 255, 0.08);
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .panel-add-btn:hover { 
+            background: rgba(24, 144, 255, 0.15);
+            text-decoration: none;
+        }
+        .panel-body.hidden {
+            display: none;
+        }
+        .panel-empty {
+            padding: 24px;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+        }
+        
+        /* 标签页 */
+        .tabs-container { background: white; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); overflow: hidden; }
+        .tabs-header { display: flex; align-items: center; border-bottom: 1px solid #e8e8e8; background: #fafafa; }
+        .tab-item {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.2s;
+        }
+        .tab-item:hover { color: #1890ff; }
+        .tab-item.active { color: #1890ff; border-bottom-color: #1890ff; font-weight: 500; background: white; }
+        .tabs-content { padding: 20px; }
+        .village-tabs-header {
+            justify-content: flex-start;
+        }
+        .grid-tabs-header {
+            justify-content: space-between;
+        }
+        
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title { font-size: 16px; font-weight: 600; color: #333; }
+        .modal-close { font-size: 20px; color: #999; cursor: pointer; }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        /* 表单样式 */
+        .form-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group.full-width { grid-column: span 2; }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus { border-color: #1890ff; }
+        
+        /* 详情面板 */
+        .detail-panel { background: white; border-radius: 4px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+        .detail-row { display: flex; margin-bottom: 16px; }
+        .detail-label { width: 120px; font-size: 13px; color: #999; font-weight: 500; }
+        .detail-value { flex: 1; font-size: 13px; color: #333; }
+        
+        /* 网格信息卡片 */
+        .grid-info-card {
+            background: white;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .grid-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        .grid-info-title { font-size: 16px; font-weight: 600; color: #333; }
+        .grid-detail-row { display: flex; margin-bottom: 12px; }
+        .grid-detail-label { width: 140px; font-size: 13px; color: #666; font-weight: 500; }
+        .grid-detail-value { flex: 1; font-size: 13px; color: #333; }
+        
+        /* 人员列表 */
+        .member-list { background: white; border-radius: 4px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+        .member-list-header {
+            padding: 12px 16px;
+            background: #fafafa;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .member-list-title { font-size: 14px; font-weight: 600; color: #333; }
+        .member-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .member-item:last-child { border-bottom: none; }
+        .member-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e6f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1890ff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .member-info { flex: 1; }
+        .member-name { font-size: 14px; font-weight: 500; color: #333; }
+        .member-position { font-size: 12px; color: #999; }
+        
+        /* 侧边详情面板 */
+        .side-panel {
+            position: fixed;
+            right: 0;
+            top: 96px;
+            bottom: 0;
+            width: 400px;
+            background: white;
+            box-shadow: -2px 0 12px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+        .side-panel.show { transform: translateX(0); }
+        .side-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .side-panel-title { font-size: 16px; font-weight: 600; color: #333; }
+        .side-panel-close { font-size: 20px; color: #999; cursor: pointer; }
+        .side-panel-body { flex: 1; overflow-y: auto; padding: 20px; }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-nav">
+        <div class="logo-section">
+            <div class="logo-icon"><i class="fas fa-cubes"></i></div>
+            <span class="system-name">基层智治综合应用系统</span>
+        </div>
+        <div class="nav-tabs">
+            <div class="nav-tab active"><i class="fas fa-project-diagram"></i>体系建设</div>
+            <div class="nav-tab"><i class="fas fa-dashboard"></i>板块运行</div>
+            <div class="nav-tab"><i class="fas fa-calendar-check"></i>事件管理</div>
+            <div class="nav-tab"><i class="fas fa-tasks"></i>任务管理</div>
+            <div class="nav-tab"><i class="fas fa-chart-pie"></i>统筹调度</div>
+        </div>
+        <div class="top-nav-right">
+            <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="搜索"></div>
+            <div class="weather-icon"><i class="fas fa-cloud-sun"></i></div>
+            <div class="user-info">
+                <div class="user-avatar">李</div>
+                <span>基层智治综合应用专班</span>
+                <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标签栏 -->
+    <div class="page-tabs">
+        <div class="page-tab active">组织架构</div>
+        <div class="page-tab">党建工作情况统计</div>
+        <div class="page-tab">党建与发展库</div>
+        <div class="page-tab">查看详情</div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <!-- 左侧菜单 -->
+        <div class="sidebar">
+            <div class="breadcrumb">
+                <a href="#"><i class="fas fa-home"></i></a>
+                <span>/</span>
+                <a href="#">体系建设</a>
+                <span>/</span>
+                <span class="current">组织架构</span>
+            </div>
+            <div class="org-tree-wrapper" id="orgTree">
+                <!-- 组织树由JS渲染 -->
+            </div>
+        </div>
+
+        <!-- 右侧内容区 -->
+        <div class="content-area">
+            <div class="content-header">
+                <div class="content-title" id="contentTitle">选择组织节点</div>
+                <div class="content-actions" id="contentActions">
+                    <!-- 操作按钮由JS渲染 -->
+                </div>
+            </div>
+            <div id="contentBody">
+                <!-- 内容由JS渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">标题</div>
+                <div class="modal-close" onclick="closeModal()">&times;</div>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmModal()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 侧边详情面板 -->
+    <div class="side-panel" id="sidePanel">
+        <div class="side-panel-header">
+            <div class="side-panel-title" id="sidePanelTitle">网格力量</div>
+            <div class="side-panel-close" onclick="closeSidePanel()">&times;</div>
+        </div>
+        <div class="side-panel-body" id="sidePanelBody"></div>
+    </div>
+
+    <script>
+        const orgData = {
+            zj: { id: 'zj', name: '浙政钉', type: 'province', children: [
+                { id: 'zj-sgb', name: '省委社工部', type: 'dept' },
+                { id: 'hz', name: '杭州市', type: 'city', children: [
+                    { id: 'hz-xihu', name: '西湖区', type: 'district' },
+                    { id: 'hz-yuhang', name: '余杭区', type: 'district', children: [
+                        { id: 'yuhang-yuhang', name: '余杭街道', type: 'town' },
+                        { id: 'yuhang-wuchang', name: '五常街道', type: 'town', children: [
+                            { id: 'wuchang-xinglong', name: '兴隆社区', type: 'village' },
+                            { id: 'wuchang-jingshan', name: '荆山社区', type: 'village', children: [
+                                { id: 'grid-5', name: '西溪庭院网格', type: 'grid' },
+                                { id: 'grid-6', name: '荆山网格', type: 'grid' }
+                            ]}
+                        ]},
+                        { id: 'yuhang-linping', name: '临平街道', type: 'town' }
+                    ]},
+                    { id: 'hz-bingjiang', name: '滨江区', type: 'district' },
+                    { id: 'hz-shangcheng', name: '上城区', type: 'district' }
+                ]},
+                { id: 'nb', name: '宁波市', type: 'city' },
+                { id: 'wz', name: '温州市', type: 'city' },
+                { id: 'jx', name: '嘉兴市', type: 'city' },
+                { id: 'sx', name: '绍兴市', type: 'city' },
+                { id: 'jh', name: '金华市', type: 'city' },
+                { id: 'qz', name: '衢州市', type: 'city' },
+                { id: 'zs', name: '舟山市', type: 'city' },
+                { id: 'ls', name: '丽水市', type: 'city' },
+                { id: 'tz', name: '台州市', type: 'city' }
+            ]}
+        };
+
+        const personnelData = {
+            'zj-sgb': [
+                { name: '龚*艳', office: '浙江省-省委社工部-部领导', position: '部长、省委两新工委书记', contact: '-' },
+                { name: '方*高', office: '浙江省-省委社工部-部领导', position: '省委副秘书长（兼），省委社会工作部副部长（兼），省信访局局长', contact: '-' },
+                { name: '夏*星', office: '浙江省-省委社工部-部领导', position: '副部长、一级巡视员、机关党委书记', contact: '-' },
+                { name: '陆*', office: '浙江省-省委社工部-部领导', position: '副部长', contact: '-' },
+                { name: '于*春', office: '浙江省-省委社工部-部领导', position: '部务会议成员，派驻纪检监察组组长', contact: '-' },
+                { name: '王*良', office: '浙江省-省委社工部-部领导', position: '副部长、省委两新工委副书记', contact: '-' }
+            ],
+            'hz': [
+                { name: '张*明', office: '杭州市-市委社工部', position: '部长', contact: '138****1234' },
+                { name: '李*华', office: '杭州市-市委社工部', position: '副部长', contact: '139****5678' }
+            ],
+            'hz-yuhang': [
+                { name: '王*强', office: '余杭区-区委社工部', position: '部长', contact: '137****9012' }
+            ],
+            'yuhang-wuchang': [],
+            'wuchang-jingshan': [
+                { name: '包*星', position: '网格指导员（包联干部）', contact: '-', idCard: '-', gender: '-', political: '-', remark: '-' },
+                { name: '沈*芬', position: '网格指导员', contact: '-', idCard: '-', gender: '-', political: '-', remark: '-' },
+                { name: '杜*军', position: '网格指导员', contact: '-', idCard: '-', gender: '-', political: '-', remark: '-' },
+                { name: '沈*雅', position: '网格指导员（包联干部）', contact: '-', idCard: '-', gender: '-', political: '-', remark: '-' },
+                { name: '孙*缘', position: '网格指导员（包联干部）', contact: '-', idCard: '-', gender: '-', political: '-', remark: '-' },
+                { name: '杜*娟', position: '网格指导员（包联干部）', contact: '-', idCard: '-', gender: '-', political: '-', remark: '-' }
+            ],
+            'grid-5': [
+                { name: '包*星', position: '网格指导员（包联干部）', office: '浙江省-杭州市-余杭区-余杭区五常街道-荆山社区-西溪庭院网格', contact: '-' }
+            ]
+        };
+
+        const panelData = {
+            'yuhang-wuchang': {
+                'command': { name: '综合信息指挥室', members: [
+                    { name: '测试1', role: '测试人员', position: '', contact: '-' },
+                    { name: '测试2', role: '测试人员', position: '', contact: '-' }
+                ]},
+                'dispute': { name: '矛盾纠纷调处板块', members: [] },
+                'security': { name: '社会治安防控板块', members: [] },
+                'emergency': { name: '应急管理指挥板块', members: [] },
+                'social': { name: '社会工作服务板块', members: [] }
+            }
+        };
+
+        const gridInfo = {
+            'grid-5': {
+                name: '西溪庭院网格',
+                district: '余杭区',
+                town: '五常街道',
+                village: '荆山社区',
+                type: '综合网格',
+                code: 'YH-WC-JS-001',
+                boundary: '网格图层A'
+            }
+        };
+
+        let currentNode = null;
+        let modalCallback = null;
+
+        function renderOrgTree() {
+            const container = document.getElementById('orgTree');
+            container.innerHTML = renderTreeNode(orgData.zj, 0);
+            bindOrgEvents();
+            const firstNode = document.querySelector('.tree-node');
+            if (firstNode) firstNode.click();
+        }
+
+        function renderTreeNode(node, level) {
+            const hasChildren = node.children && node.children.length > 0;
+            const expandClass = hasChildren ? '' : ' empty';
+            const icon = getTypeIcon(node.type);
+            return `
+                <div class="tree-item">
+                    <div class="tree-node level-${level}" data-id="${node.id}" data-type="${node.type}">
+                        <span class="indent"></span>
+                        <span class="expand-icon${expandClass}"><i class="fas fa-chevron-right"></i></span>
+                        <span class="node-icon">${icon}</span>
+                        <span class="node-name">${node.name}</span>
+                    </div>
+                    ${hasChildren ? `<div class="tree-children" id="children-${node.id}">${node.children.map(c => renderTreeNode(c, level + 1)).join('')}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function getTypeIcon(type) {
+            const icons = {
+                province: '<i class="fas fa-building"></i>',
+                city: '<i class="fas fa-city"></i>',
+                district: '<i class="fas fa-map-marked"></i>',
+                town: '<i class="fas fa-map-pin"></i>',
+                village: '<i class="fas fa-home"></i>',
+                grid: '<i class="fas fa-th"></i>',
+                dept: '<i class="fas fa-landmark"></i>'
+            };
+            return icons[type] || '<i class="fas fa-circle"></i>';
+        }
+
+        function bindOrgEvents() {
+            document.querySelectorAll('.tree-node').forEach(node => {
+                node.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const treeItem = node.parentElement;
+                    const children = treeItem.querySelector('.tree-children');
+                    const expandIcon = node.querySelector('.expand-icon');
+                    if (children) {
+                        const isExpanded = children.classList.contains('expanded');
+                        if (isExpanded) {
+                            children.classList.remove('expanded');
+                            expandIcon.classList.remove('expanded');
+                        } else {
+                            children.classList.add('expanded');
+                            expandIcon.classList.add('expanded');
+                        }
+                    }
+                    document.querySelectorAll('.tree-node').forEach(n => n.classList.remove('active'));
+                    node.classList.add('active');
+                    const nodeName = node.querySelector('.node-name');
+                    currentNode = {
+                        id: node.dataset.id,
+                        type: node.dataset.type,
+                        name: nodeName ? nodeName.textContent : ''
+                    };
+                    renderContent();
+                });
+            });
+        }
+
+        function renderContent() {
+            const titleEl = document.getElementById('contentTitle');
+            const actionsEl = document.getElementById('contentActions');
+            const bodyEl = document.getElementById('contentBody');
+
+            titleEl.textContent = currentNode.name;
+            actionsEl.innerHTML = getActionsHtml();
+            bodyEl.innerHTML = getContentHtml();
+        }
+
+        function getActionsHtml() {
+            switch(currentNode.type) {
+                case 'province':
+                case 'city':
+                case 'district':
+                    return '<button class="btn btn-primary" onclick="updateZjPersonnel()"><i class="fas fa-sync"></i>全量更新浙政钉人员</button>';
+                case 'town':
+                    return '<button class="btn btn-primary" onclick="showAddMemberModal()"><i class="fas fa-user-plus"></i>关联人员</button>';
+                case 'village':
+                    return '<button class="btn btn-primary" onclick="showAddVillageMemberModal()"><i class="fas fa-user-plus"></i>新增人员</button>';
+                case 'grid':
+                    return '';
+                default:
+                    return '';
+            }
+        }
+
+        function getContentHtml() {
+            switch(currentNode.type) {
+                case 'province':
+                case 'city':
+                case 'district':
+                case 'dept':
+                    return getPersonnelList();
+                case 'town':
+                    return getTownPanels();
+                case 'village':
+                    return getVillageContent();
+                case 'grid':
+                    return getGridContent();
+                default:
+                    return '<div class="empty-state"><i class="fas fa-folder-open"></i><p>暂无数据</p></div>';
+            }
+        }
+
+        function getPersonnelList() {
+            const personnel = personnelData[currentNode.id] || [];
+            return `
+                <div class="search-section">
+                    <input type="text" placeholder="人员姓名">
+                    <button class="btn btn-default"><i class="fas fa-redo"></i>重置</button>
+                    <button class="btn btn-primary"><i class="fas fa-search"></i>查询</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>姓名 <i class="fas fa-sort"></i></th><th>处室</th><th>职务</th><th>联系方式 <i class="fas fa-sort"></i></th></tr>
+                    </thead>
+                    <tbody>${personnel.map(p => `<tr><td>${p.name}</td><td>${p.office || '-'}</td><td>${p.position}</td><td>${p.contact}</td></tr>`).join('')}</tbody>
+                </table>
+            `;
+        }
+
+        function getTownPanels() {
+            const panels = panelData[currentNode.id] || {
+                command: { name: '综合信息指挥室', members: [] },
+                dispute: { name: '矛盾纠纷调处板块', members: [] },
+                security: { name: '社会治安防控板块', members: [] },
+                emergency: { name: '应急管理指挥板块', members: [] },
+                social: { name: '社会工作服务板块', members: [] }
+            };
+            return `
+                <div class="four-panel-grid">
+                    ${Object.entries(panels).map(([key, panel]) => `
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div class="panel-header-left">
+                                    <span class="panel-expand ${panel.members.length > 0 ? 'expanded' : ''}" onclick="togglePanel('${key}')">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </span>
+                                    <span class="panel-title">${panel.name}</span>
+                                </div>
+                                <span class="panel-add-btn" onclick="showAddPanelMemberModal('${key}', '${panel.name}')">
+                                    <i class="fas fa-user-plus"></i> 关联人员
+                                </span>
+                            </div>
+                            <div class="panel-body ${panel.members.length > 0 ? '' : 'hidden'}" id="panel-body-${key}">
+                                <table class="panel-table">
+                                    <thead><tr><th>姓名</th><th>角色/岗位</th><th>职务</th><th>联系方式</th><th>操作</th></tr></thead>
+                                    <tbody>${panel.members.map((m, idx) => `<tr><td>${m.name}</td><td>${m.role}</td><td>${m.position}</td><td>${m.contact}</td><td><button class="btn btn-link" style="padding:0;" onclick="cancelMember('${key}', ${idx})">取消关联</button></td></tr>`).join('')}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function getVillageContent() {
+            const members = personnelData[currentNode.id] || [];
+            return `
+                <div class="tabs-container">
+                    <div class="tabs-header village-tabs-header">
+                        <button class="tab-item" data-tab="party">村党组织</button>
+                        <button class="tab-item" data-tab="committee">村（居）民委员会</button>
+                        <button class="tab-item active" data-tab="leaders">一长三员</button>
+                    </div>
+                    <div class="tabs-content">
+                        <div class="search-section">
+                            <input type="text" placeholder="人员姓名">
+                            <button class="btn btn-default"><i class="fas fa-redo"></i>重置</button>
+                            <button class="btn btn-primary"><i class="fas fa-search"></i>查询</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>姓名</th><th>职位</th><th>联系方式</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>${members.map((m, idx) => `<tr><td>${m.name}</td><td>${(m.positions || [m.position] || []).join(', ')}</td><td>${m.contact || '-'}</td><td><button class="btn btn-link" onclick="showEditVillageMember('${m.name}', ${idx})">编辑</button> <button class="btn btn-link" onclick="showMemberDetail('${m.name}')">查看</button> <button class="btn btn-link" style="color:#ff4d4f;" onclick="deleteVillageMember(${idx})">删除</button></td></tr>`).join('')}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getGridContent() {
+            const info = gridInfo[currentNode.id] || {};
+            const members = personnelData[currentNode.id] || [];
+            return `
+                <div class="grid-info-card">
+                    <div class="grid-info-header">
+                        <span class="grid-info-title">网格基本信息</span>
+                        <button class="btn btn-primary" onclick="showEditGridModal()"><i class="fas fa-pencil"></i>编辑</button>
+                    </div>
+                    <div class="grid-detail-row"><div class="grid-detail-label">网格名称</div><div class="grid-detail-value">${info.name || '-'}</div></div>
+                    <div class="grid-detail-row"><div class="grid-detail-label">所属行政区划</div><div class="grid-detail-value">${info.district || '-'}-${info.town || '-'}-${info.village || '-'}</div></div>
+                    <div class="grid-detail-row"><div class="grid-detail-label">网格类型</div><div class="grid-detail-value">${info.type || '-'}</div></div>
+                    <div class="grid-detail-row"><div class="grid-detail-label">网格编码</div><div class="grid-detail-value">${info.code || '-'}</div></div>
+                </div>
+                <div class="tabs-container">
+                    <div class="tabs-header grid-tabs-header">
+                        <button class="tab-item active">网格力量</button>
+                        <button class="btn btn-primary" onclick="showAddGridMemberModal()"><i class="fas fa-plus"></i>新增人员</button>
+                    </div>
+                    <div class="tabs-content">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>姓名</th><th>职位</th><th>联系方式</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>${members.map((m, idx) => `<tr><td>${m.name}</td><td>${(m.positions || [m.position] || []).join(', ')}</td><td>${m.contact || '-'}</td><td><button class="btn btn-link" onclick="showEditGridMember('${m.name}', ${idx})">编辑</button> <button class="btn btn-link" onclick="showMemberDetail('${m.name}')">查看</button> <button class="btn btn-link" style="color:#ff4d4f;" onclick="deleteGridMember(${idx})">删除</button></td></tr>`).join('')}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showModal(title, content, callback) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = content;
+            document.getElementById('modalOverlay').classList.add('show');
+            modalCallback = callback;
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+            modalCallback = null;
+        }
+
+        function confirmModal() {
+            if (modalCallback) modalCallback();
+            closeModal();
+        }
+
+        function showSidePanel(title, content) {
+            document.getElementById('sidePanelTitle').textContent = title;
+            document.getElementById('sidePanelBody').innerHTML = content;
+            document.getElementById('sidePanel').classList.add('show');
+        }
+
+        function closeSidePanel() {
+            document.getElementById('sidePanel').classList.remove('show');
+        }
+
+        function updateZjPersonnel() {
+            showModal('全量更新浙政钉人员', '<p>确定要全量更新浙政钉人员吗？</p>', () => {
+                alert('更新成功');
+            });
+        }
+
+        function showAddMemberModal() {
+            showModal('关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="searchInput" placeholder="输入人员姓名搜索" onkeyup="searchMembers()">
+                        <button class="btn btn-default" onclick="searchMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="memberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function showEditMemberModal() {
+            showModal('编辑一长三员', `
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" class="form-input" value="包*星">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">职位</label>
+                        <input type="text" class="form-input" value="网格指导员（包联干部）">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系方式</label>
+                        <input type="text" class="form-input" value="138****1234">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" class="form-input" value="330101********1234">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select class="form-select">
+                            <option>男</option>
+                            <option>女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">政治面貌</label>
+                        <input type="text" class="form-input" value="中共党员">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" rows="3"></textarea>
+                    </div>
+                </div>
+            `, () => alert('保存成功'));
+        }
+
+        function showAddVillageMemberModal() {
+            showModal('新增一长三员', `
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" id="villageMemberName" class="form-input" placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="villageMemberPosition" class="form-select" multiple size="5" onchange="checkVillageMemberPosition()">
+                            <option value="网格长">网格长</option>
+                            <option value="网格指导员">网格指导员</option>
+                            <option value="专职网格员">专职网格员</option>
+                            <option value="兼职网格员">兼职网格员</option>
+                            <option value="网格工作联络员">网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="villageMemberIsFullTimeWorker" class="form-select">
+                            <option value="否">否</option>
+                            <option value="是">是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="villageLiaisonSelectGroup" style="display: none;">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="villageLiaisonName" class="form-input" readonly placeholder="请选择关联人员">
+                            <button class="btn btn-primary" onclick="showVillageLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="villageLiaisonId" value="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系方式</label>
+                        <input type="text" id="villageMemberContact" class="form-input" placeholder="请输入联系方式">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" id="villageMemberIdCard" class="form-input" placeholder="请输入身份证号">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select id="villageMemberGender" class="form-select">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">政治面貌</label>
+                        <input type="text" id="villageMemberPolitical" class="form-input" placeholder="如：中共党员">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">备注</label>
+                        <textarea id="villageMemberRemark" class="form-input" rows="3" placeholder="请输入备注"></textarea>
+                    </div>
+                </div>
+            `, () => {
+                const name = document.getElementById('villageMemberName').value;
+                const positionSelect = document.getElementById('villageMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const isFullTimeWorker = document.getElementById('villageMemberIsFullTimeWorker').value;
+                const contact = document.getElementById('villageMemberContact').value;
+                const idCard = document.getElementById('villageMemberIdCard').value;
+                const gender = document.getElementById('villageMemberGender').value;
+                const political = document.getElementById('villageMemberPolitical').value;
+                const remark = document.getElementById('villageMemberRemark').value;
+                const liaisonName = document.getElementById('villageLiaisonName').value;
+                const liaisonId = document.getElementById('villageLiaisonId').value;
+                
+                if (!name || positions.length === 0) {
+                    alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
+                    return;
+                }
+                
+                if (!personnelData[currentNode.id]) {
+                    personnelData[currentNode.id] = [];
+                }
+                personnelData[currentNode.id].push({
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
+                });
+                alert('新增成功');
+                renderContent();
+            });
+        }
+
+        function checkVillageMemberPosition() {
+            const positionSelect = document.getElementById('villageMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('villageLiaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格联络员') ? 'block' : 'none';
+        }
+
+        function showVillageLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="villageLiaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchVillageLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchVillageLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="villageLiaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function searchVillageLiaisonMembers() {
+            const keyword = document.getElementById('villageLiaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('villageLiaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectVillageLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectVillageLiaisonMember(name) {
+            document.getElementById('villageLiaisonName').value = name;
+            document.getElementById('villageLiaisonId').value = name;
+            closeModal();
+        }
+
+        function showEditVillageMember(name, index) {
+            const members = personnelData[currentNode.id] || [];
+            const member = members[index];
+            if (!member) return;
+            
+            showModal('编辑一长三员', `
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" id="editVillageMemberName" class="form-input" value="${member.name || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="editVillageMemberPosition" class="form-select" multiple size="5" onchange="checkEditVillageMemberPosition()">
+                            <option value="网格长" ${(member.positions || [member.position] || []).includes('网格长') ? 'selected' : ''}>网格长</option>
+                            <option value="网格指导员" ${(member.positions || [member.position] || []).includes('网格指导员') ? 'selected' : ''}>网格指导员</option>
+                            <option value="专职网格员" ${(member.positions || [member.position] || []).includes('专职网格员') ? 'selected' : ''}>专职网格员</option>
+                            <option value="兼职网格员" ${(member.positions || [member.position] || []).includes('兼职网格员') ? 'selected' : ''}>兼职网格员</option>
+                            <option value="网格工作联络员" ${(member.positions || [member.position] || []).includes('网格工作联络员') ? 'selected' : ''}>网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="editVillageMemberIsFullTimeWorker" class="form-select">
+                            <option value="否" ${member.isFullTimeWorker !== '是' ? 'selected' : ''}>否</option>
+                            <option value="是" ${member.isFullTimeWorker === '是' ? 'selected' : ''}>是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="editVillageLiaisonSelectGroup" style="display: ${(member.positions || [member.position] || []).includes('网格工作联络员') ? 'block' : 'none'};">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="editVillageLiaisonName" class="form-input" readonly placeholder="请选择关联人员" value="${member.liaisonName || ''}">
+                            <button class="btn btn-primary" onclick="showEditVillageLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="editVillageLiaisonId" value="${member.liaisonId || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系方式</label>
+                        <input type="text" id="editVillageMemberContact" class="form-input" value="${member.contact || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" id="editVillageMemberIdCard" class="form-input" value="${member.idCard || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select id="editVillageMemberGender" class="form-select">
+                            <option value="男" ${member.gender === '男' ? 'selected' : ''}>男</option>
+                            <option value="女" ${member.gender === '女' ? 'selected' : ''}>女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">政治面貌</label>
+                        <input type="text" id="editVillageMemberPolitical" class="form-input" value="${member.political || ''}">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">备注</label>
+                        <textarea id="editVillageMemberRemark" class="form-input" rows="3">${member.remark || ''}</textarea>
+                    </div>
+                </div>
+            `, () => {
+                const name = document.getElementById('editVillageMemberName').value;
+                const positionSelect = document.getElementById('editVillageMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const isFullTimeWorker = document.getElementById('editVillageMemberIsFullTimeWorker').value;
+                const contact = document.getElementById('editVillageMemberContact').value;
+                const idCard = document.getElementById('editVillageMemberIdCard').value;
+                const gender = document.getElementById('editVillageMemberGender').value;
+                const political = document.getElementById('editVillageMemberPolitical').value;
+                const remark = document.getElementById('editVillageMemberRemark').value;
+                const liaisonName = document.getElementById('editVillageLiaisonName').value;
+                const liaisonId = document.getElementById('editVillageLiaisonId').value;
+                
+                if (!name || positions.length === 0) {
+                    alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
+                    return;
+                }
+                
+                if (!personnelData[currentNode.id]) {
+                    personnelData[currentNode.id] = [];
+                }
+                personnelData[currentNode.id][index] = {
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
+                };
+                alert('保存成功');
+                renderContent();
+            });
+        }
+
+        function checkEditVillageMemberPosition() {
+            const positionSelect = document.getElementById('editVillageMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('editVillageLiaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格工作联络员') ? 'block' : 'none';
+        }
+
+        function showEditVillageLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="editVillageLiaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchEditVillageLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchEditVillageLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="editVillageLiaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function searchEditVillageLiaisonMembers() {
+            const keyword = document.getElementById('editVillageLiaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('editVillageLiaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectEditVillageLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectEditVillageLiaisonMember(name) {
+            document.getElementById('editVillageLiaisonName').value = name;
+            document.getElementById('editVillageLiaisonId').value = name;
+            closeModal();
+        }
+
+        function deleteVillageMember(index) {
+            if (confirm('确定要删除该人员吗？')) {
+                if (personnelData[currentNode.id]) {
+                    personnelData[currentNode.id].splice(index, 1);
+                    renderContent();
+                }
+            }
+        }
+
+        function deleteGridMember(index) {
+            if (confirm('确定要删除该人员吗？')) {
+                if (personnelData[currentNode.id]) {
+                    personnelData[currentNode.id].splice(index, 1);
+                    renderContent();
+                }
+            }
+        }
+
+        function showEditGridModal() {
+            const info = gridInfo[currentNode.id] || {};
+            showModal('编辑网格信息', `
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">网格名称</label>
+                        <input type="text" id="gridName" class="form-input" value="${info.name || ''}">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">所属行政区划</label>
+                        <div class="tree-select-container" style="position: relative;">
+                            <input type="text" id="districtSelect" class="form-input" readonly placeholder="请选择行政区划" value="${info.district || ''}-${info.town || ''}-${info.village || ''}">
+                            <input type="hidden" id="selectedDistrict" value="${info.district || ''}">
+                            <input type="hidden" id="selectedTown" value="${info.town || ''}">
+                            <input type="hidden" id="selectedVillage" value="${info.village || ''}">
+                            <div id="districtTree" class="tree-select-dropdown" style="display:none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #d9d9d9; border-radius: 4px; max-height: 300px; overflow-y: auto; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                                <div class="tree-select-node" onclick="toggleTreeNode(this)" style="padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <span style="width: 16px; text-align: center;"><i class="fas fa-chevron-right"></i></span>
+                                    <span>浙江省</span>
+                                </div>
+                                <div class="tree-select-children" style="display: none; padding-left: 20px;">
+                                    <div class="tree-select-node" onclick="toggleTreeNode(this)" style="padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                        <span style="width: 16px; text-align: center;"><i class="fas fa-chevron-right"></i></span>
+                                        <span>杭州市</span>
+                                    </div>
+                                    <div class="tree-select-children" style="display: none; padding-left: 20px;">
+                                        <div class="tree-select-node" onclick="toggleTreeNode(this)" style="padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <span style="width: 16px; text-align: center;"><i class="fas fa-chevron-right"></i></span>
+                                            <span>西湖区</span>
+                                        </div>
+                                        <div class="tree-select-node" onclick="toggleTreeNode(this)" style="padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <span style="width: 16px; text-align: center;"><i class="fas fa-chevron-right"></i></span>
+                                            <span>余杭区</span>
+                                        </div>
+                                        <div class="tree-select-children" style="display: none; padding-left: 20px;">
+                                            <div class="tree-select-node" onclick="selectDistrict(this, '余杭区', '余杭街道', '')" style="padding: 8px 12px; cursor: pointer;">
+                                                <span style="width: 16px;"></span>余杭街道
+                                            </div>
+                                            <div class="tree-select-node" onclick="toggleTreeNode(this)" style="padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span style="width: 16px; text-align: center;"><i class="fas fa-chevron-right"></i></span>
+                                                <span>五常街道</span>
+                                            </div>
+                                            <div class="tree-select-children" style="display: none; padding-left: 20px;">
+                                                <div class="tree-select-node" onclick="selectDistrict(this, '余杭区', '五常街道', '兴隆社区')" style="padding: 8px 12px; cursor: pointer;">
+                                                    <span style="width: 16px;"></span>兴隆社区
+                                                </div>
+                                                <div class="tree-select-node" onclick="toggleTreeNode(this)" style="padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                    <span style="width: 16px; text-align: center;"><i class="fas fa-chevron-right"></i></span>
+                                                    <span>荆山社区</span>
+                                                </div>
+                                                <div class="tree-select-children" style="display: none; padding-left: 20px;">
+                                                    <div class="tree-select-node" onclick="selectDistrict(this, '余杭区', '五常街道', '荆山社区')" style="padding: 8px 12px; cursor: pointer; color: #1890ff;">
+                                                        <span style="width: 16px;"></span>荆山社区
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="tree-select-node" onclick="selectDistrict(this, '余杭区', '临平街道', '')" style="padding: 8px 12px; cursor: pointer;">
+                                                <span style="width: 16px;"></span>临平街道
+                                            </div>
+                                        </div>
+                                        <div class="tree-select-node" onclick="selectDistrict(this, '滨江区', '', '')" style="padding: 8px 12px; cursor: pointer;">
+                                            <span style="width: 16px;"></span>滨江区
+                                        </div>
+                                        <div class="tree-select-node" onclick="selectDistrict(this, '上城区', '', '')" style="padding: 8px 12px; cursor: pointer;">
+                                            <span style="width: 16px;"></span>上城区
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">网格类型</label>
+                        <select id="gridType" class="form-select" onchange="updateSubGridType()">
+                            <option value="rural">农村网格</option>
+                            <option value="urban">城市社区网格</option>
+                            <option value="special">专属网格</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="subGridTypeGroup" style="display: none;">
+                        <label class="form-label">专属网格类型</label>
+                        <select id="subGridType" class="form-select">
+                            <option value="industrial">产业园区专属网格</option>
+                            <option value="commercial">商务楼宇专属网格</option>
+                            <option value="market">商圈市场专属网格</option>
+                            <option value="school_hospital">学校医院专属网格</option>
+                            <option value="special_other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">网格编码</label>
+                        <input type="text" id="gridCode" class="form-input" value="${info.code || ''}">
+                    </div>
+                </div>
+            `, () => {
+                gridInfo[currentNode.id] = {
+                    name: document.getElementById('gridName').value,
+                    district: document.getElementById('selectedDistrict').value,
+                    town: document.getElementById('selectedTown').value,
+                    village: document.getElementById('selectedVillage').value,
+                    type: document.getElementById('gridType').value,
+                    code: document.getElementById('gridCode').value
+                };
+                alert('保存成功');
+                renderContent();
+            });
+        }
+
+        function showAddGridMemberModal() {
+            showModal('新增网格人员', `
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" id="gridMemberName" class="form-input" placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="gridMemberPosition" class="form-select" multiple size="5" onchange="checkGridMemberPosition()">
+                            <option value="网格长">网格长</option>
+                            <option value="网格指导员">网格指导员</option>
+                            <option value="专职网格员">专职网格员</option>
+                            <option value="兼职网格员">兼职网格员</option>
+                            <option value="网格工作联络员">网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="gridMemberIsFullTimeWorker" class="form-select">
+                            <option value="否">否</option>
+                            <option value="是">是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="liaisonSelectGroup" style="display: none;">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="liaisonName" class="form-input" readonly placeholder="请选择关联人员">
+                            <button class="btn btn-primary" onclick="showLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="liaisonId" value="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系方式</label>
+                        <input type="text" id="gridMemberContact" class="form-input" placeholder="请输入联系方式">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" id="gridMemberIdCard" class="form-input" placeholder="请输入身份证号">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select id="gridMemberGender" class="form-select">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">政治面貌</label>
+                        <input type="text" id="gridMemberPolitical" class="form-input" placeholder="如：中共党员">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">备注</label>
+                        <textarea id="gridMemberRemark" class="form-input" rows="3" placeholder="请输入备注"></textarea>
+                    </div>
+                </div>
+            `, () => {
+                const name = document.getElementById('gridMemberName').value;
+                const positionSelect = document.getElementById('gridMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const contact = document.getElementById('gridMemberContact').value;
+                const idCard = document.getElementById('gridMemberIdCard').value;
+                const gender = document.getElementById('gridMemberGender').value;
+                const political = document.getElementById('gridMemberPolitical').value;
+                const remark = document.getElementById('gridMemberRemark').value;
+                const isFullTimeWorker = document.getElementById('gridMemberIsFullTimeWorker').value;
+                const liaisonName = document.getElementById('liaisonName').value;
+                const liaisonId = document.getElementById('liaisonId').value;
+                
+                if (!name || positions.length === 0) {
+                    alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
+                    return;
+                }
+                
+                if (!personnelData[currentNode.id]) {
+                    personnelData[currentNode.id] = [];
+                }
+                personnelData[currentNode.id].push({
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
+                });
+                alert('新增成功');
+                renderContent();
+            });
+        }
+
+        function showEditGridMember(name, index) {
+            const members = personnelData[currentNode.id] || [];
+            const member = members[index];
+            if (!member) return;
+            
+            showModal('编辑网格人员', `
+                <div class="form-section">
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" id="editGridMemberName" class="form-input" value="${member.name || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">职位（可多选）</label>
+                        <select id="editGridMemberPosition" class="form-select" multiple size="5" onchange="checkEditGridMemberPosition()">
+                            <option value="网格长" ${(member.positions || []).includes('网格长') ? 'selected' : ''}>网格长</option>
+                            <option value="网格指导员" ${(member.positions || []).includes('网格指导员') ? 'selected' : ''}>网格指导员</option>
+                            <option value="专职网格员" ${(member.positions || []).includes('专职网格员') ? 'selected' : ''}>专职网格员</option>
+                            <option value="兼职网格员" ${(member.positions || []).includes('兼职网格员') ? 'selected' : ''}>兼职网格员</option>
+                            <option value="网格工作联络员" ${(member.positions || []).includes('网格工作联络员') ? 'selected' : ''}>网格工作联络员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">是否专职社区工作者</label>
+                        <select id="editGridMemberIsFullTimeWorker" class="form-select">
+                            <option value="否" ${member.isFullTimeWorker !== '是' ? 'selected' : ''}>否</option>
+                            <option value="是" ${member.isFullTimeWorker === '是' ? 'selected' : ''}>是</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="editLiaisonSelectGroup" style="display: ${(member.positions || []).includes('网格工作联络员') ? 'block' : 'none'};">
+                        <label class="form-label">关联人员</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="editLiaisonName" class="form-input" readonly placeholder="请选择关联人员" value="${member.liaisonName || ''}">
+                            <button class="btn btn-primary" onclick="showEditLiaisonSelectModal()">选择人员</button>
+                        </div>
+                        <input type="hidden" id="editLiaisonId" value="${member.liaisonId || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系方式</label>
+                        <input type="text" id="editGridMemberContact" class="form-input" value="${member.contact || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" id="editGridMemberIdCard" class="form-input" value="${member.idCard || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select id="editGridMemberGender" class="form-select">
+                            <option value="男" ${member.gender === '男' ? 'selected' : ''}>男</option>
+                            <option value="女" ${member.gender === '女' ? 'selected' : ''}>女</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">政治面貌</label>
+                        <input type="text" id="editGridMemberPolitical" class="form-input" value="${member.political || ''}">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">备注</label>
+                        <textarea id="editGridMemberRemark" class="form-input" rows="3">${member.remark || ''}</textarea>
+                    </div>
+                </div>
+            `, () => {
+                const name = document.getElementById('editGridMemberName').value;
+                const positionSelect = document.getElementById('editGridMemberPosition');
+                const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+                const isFullTimeWorker = document.getElementById('editGridMemberIsFullTimeWorker').value;
+                const contact = document.getElementById('editGridMemberContact').value;
+                const idCard = document.getElementById('editGridMemberIdCard').value;
+                const gender = document.getElementById('editGridMemberGender').value;
+                const political = document.getElementById('editGridMemberPolitical').value;
+                const remark = document.getElementById('editGridMemberRemark').value;
+                const liaisonName = document.getElementById('editLiaisonName').value;
+                const liaisonId = document.getElementById('editLiaisonId').value;
+                
+                if (!name || positions.length === 0) {
+                    alert('姓名和职位不能为空');
+                    return;
+                }
+                
+                if (positions.includes('网格工作联络员') && !liaisonName) {
+                    alert('选择网格工作联络员职位必须关联人员');
+                    return;
+                }
+                
+                if (!personnelData[currentNode.id]) {
+                    personnelData[currentNode.id] = [];
+                }
+                personnelData[currentNode.id][index] = {
+                    name, positions, isFullTimeWorker, contact, idCard, gender, political, remark, liaisonName, liaisonId
+                };
+                alert('保存成功');
+                renderContent();
+            });
+        }
+
+        function checkGridMemberPosition() {
+            const positionSelect = document.getElementById('gridMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('liaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格工作联络员') ? 'block' : 'none';
+        }
+
+        function checkEditGridMemberPosition() {
+            const positionSelect = document.getElementById('editGridMemberPosition');
+            const positions = Array.from(positionSelect.selectedOptions).map(opt => opt.text);
+            const liaisonGroup = document.getElementById('editLiaisonSelectGroup');
+            liaisonGroup.style.display = positions.includes('网格工作联络员') ? 'block' : 'none';
+        }
+
+        function showLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="liaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="liaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function showEditLiaisonSelectModal() {
+            showModal('选择关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="editLiaisonSearchInput" placeholder="输入人员姓名搜索" onkeyup="searchEditLiaisonMembers()">
+                        <button class="btn btn-default" onclick="searchEditLiaisonMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="editLiaisonMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `, () => {});
+        }
+
+        function searchLiaisonMembers() {
+            const keyword = document.getElementById('liaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('liaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function searchEditLiaisonMembers() {
+            const keyword = document.getElementById('editLiaisonSearchInput').value.toLowerCase();
+            const memberList = document.getElementById('editLiaisonMemberList');
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectEditLiaisonMember('${m.name}')">选择</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectLiaisonMember(name) {
+            document.getElementById('liaisonName').value = name;
+            document.getElementById('liaisonId').value = name;
+            closeModal();
+        }
+
+        function selectEditLiaisonMember(name) {
+            document.getElementById('editLiaisonName').value = name;
+            document.getElementById('editLiaisonId').value = name;
+            closeModal();
+        }
+
+        function togglePanel(panelKey) {
+            const body = document.getElementById(`panel-body-${panelKey}`);
+            const expandIcon = document.querySelector(`.panel-expand[onclick*="${panelKey}"]`);
+            if (body) {
+                body.classList.toggle('hidden');
+            }
+            if (expandIcon) {
+                expandIcon.classList.toggle('expanded');
+            }
+        }
+
+        function showAddPanelMemberModal(panelKey, panelName) {
+            showModal('关联人员', `
+                <div style="padding: 0;">
+                    <div class="search-section" style="border-radius: 0; border-bottom: 1px solid #e8e8e8; margin: 0;">
+                        <input type="text" id="searchInput" placeholder="输入人员姓名搜索" onkeyup="searchPanelMembers()">
+                        <button class="btn btn-default" onclick="searchPanelMembers()"><i class="fas fa-search"></i>查询</button>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto; padding: 8px;">
+                        <table class="data-table" style="border: none; box-shadow: none; margin: 0; border-radius: 0;">
+                            <thead>
+                                <tr><th style="border-radius: 0;">姓名</th><th style="border-radius: 0;">处室</th><th style="border-radius: 0;">职务</th><th style="border-radius: 0;">操作</th></tr>
+                            </thead>
+                            <tbody id="panelMemberList">
+                                <tr><td colspan="4" style="text-align: center; padding: 16px;">请输入姓名进行搜索</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <input type="hidden" id="currentPanelKey" value="${panelKey}">
+                    <input type="hidden" id="currentPanelName" value="${panelName}">
+                </div>
+            `, () => {});
+        }
+
+        function cancelMember(panelKey, index) {
+            if (confirm('确定要取消该人员的关联吗？')) {
+                if (!panelData[currentNode.id]) {
+                    panelData[currentNode.id] = {};
+                }
+                if (!panelData[currentNode.id][panelKey]) {
+                    panelData[currentNode.id][panelKey] = { members: [] };
+                }
+                panelData[currentNode.id][panelKey].members.splice(index, 1);
+                renderContent();
+            }
+        }
+
+        const allPersonnel = [
+            { name: '龚*艳', office: '浙江省-省委社工部-部领导', position: '部长、省委两新工委书记', contact: '-' },
+            { name: '方*高', office: '浙江省-省委社工部-部领导', position: '省委副秘书长（兼）', contact: '-' },
+            { name: '夏*星', office: '浙江省-省委社工部-部领导', position: '副部长', contact: '-' },
+            { name: '陆*', office: '浙江省-省委社工部-部领导', position: '副部长', contact: '-' },
+            { name: '张*明', office: '杭州市-市委社工部', position: '部长', contact: '138****1234' },
+            { name: '李*华', office: '杭州市-市委社工部', position: '副部长', contact: '139****5678' },
+            { name: '王*强', office: '余杭区-区委社工部', position: '部长', contact: '137****9012' },
+            { name: '包*星', office: '余杭区-五常街道', position: '网格指导员', contact: '-' },
+            { name: '沈*芬', office: '余杭区-五常街道', position: '网格指导员', contact: '-' },
+            { name: '杜*军', office: '余杭区-五常街道', position: '网格指导员', contact: '-' },
+            { name: '孙*缘', office: '余杭区-五常街道', position: '网格指导员', contact: '-' },
+            { name: '测试1', office: '测试部门', position: '测试人员', contact: '-' },
+            { name: '测试2', office: '测试部门', position: '测试人员', contact: '-' }
+        ];
+
+        function searchMembers() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const memberList = document.getElementById('memberList');
+            
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || 
+                                                     p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectMember('${m.name}', '${m.office}', '${m.position}', '${m.contact}')">选择关联</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateSubGridType() {
+            const gridType = document.getElementById('gridType').value;
+            const subGridTypeGroup = document.getElementById('subGridTypeGroup');
+            subGridTypeGroup.style.display = gridType === 'special' ? 'block' : 'none';
+        }
+
+        function searchPanelMembers() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const memberList = document.getElementById('panelMemberList');
+            
+            const filtered = allPersonnel.filter(p => p.name.toLowerCase().includes(keyword) || 
+                                                     p.office.toLowerCase().includes(keyword));
+            
+            if (filtered.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 16px;">未找到匹配的人员</td></tr>';
+                return;
+            }
+            
+            memberList.innerHTML = filtered.map(m => `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${m.office}</td>
+                    <td>${m.position}</td>
+                    <td><button class="btn btn-link" style="padding:0;" onclick="selectPanelMember('${m.name}', '${m.office}', '${m.position}', '${m.contact}')">选择关联</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function selectPanelMember(name, office, position, contact) {
+            const panelKey = document.getElementById('currentPanelKey').value;
+            const panelName = document.getElementById('currentPanelName').value;
+            
+            showModal('确认关联', `
+                <div class="detail-panel" style="margin: 0; border-radius: 0;">
+                    <div class="detail-row"><div class="detail-label">姓名</div><div class="detail-value">${name}</div></div>
+                    <div class="detail-row"><div class="detail-label">处室</div><div class="detail-value">${office}</div></div>
+                    <div class="detail-row"><div class="detail-label">职务</div><div class="detail-value">${position}</div></div>
+                    <div class="detail-row"><div class="detail-label">联系方式</div><div class="detail-value">${contact}</div></div>
+                    <div class="detail-row">
+                        <div class="detail-label">目标板块</div>
+                        <div class="detail-value" style="flex:1;">
+                            <input type="text" class="form-input" readonly value="${panelName}" style="width: 200px;">
+                            <input type="hidden" id="targetPanelKey" value="${panelKey}">
+                        </div>
+                    </div>
+                </div>
+            `, () => {
+                const targetPanelKey = document.getElementById('targetPanelKey').value;
+                if (!panelData[currentNode.id]) panelData[currentNode.id] = {};
+                if (!panelData[currentNode.id][targetPanelKey]) {
+                    panelData[currentNode.id][targetPanelKey] = { 
+                        name: getPanelName(targetPanelKey),
+                        members: [] 
+                    };
+                }
+                panelData[currentNode.id][targetPanelKey].members.push({
+                    name, office, position, role: position, contact
+                });
+                alert('关联成功');
+                renderContent();
+            });
+        }
+
+        function selectMember(name, office, position, contact) {
+            showModal('确认关联', `
+                <div class="detail-panel" style="margin: 0; border-radius: 0;">
+                    <div class="detail-row"><div class="detail-label">姓名</div><div class="detail-value">${name}</div></div>
+                    <div class="detail-row"><div class="detail-label">处室</div><div class="detail-value">${office}</div></div>
+                    <div class="detail-row"><div class="detail-label">职务</div><div class="detail-value">${position}</div></div>
+                    <div class="detail-row"><div class="detail-label">联系方式</div><div class="detail-value">${contact}</div></div>
+                    <div class="detail-row">
+                        <div class="detail-label">选择板块</div>
+                        <div class="detail-value" style="flex:1;">
+                            <select id="targetPanel" class="form-select" style="width: 200px;">
+                                <option value="command">综合信息指挥室</option>
+                                <option value="dispute">矛盾纠纷调处板块</option>
+                                <option value="security">社会治安防控板块</option>
+                                <option value="emergency">应急管理指挥板块</option>
+                                <option value="social">社会工作服务板块</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `, () => {
+                const panelKey = document.getElementById('targetPanel').value;
+                if (!panelData[currentNode.id]) panelData[currentNode.id] = {};
+                if (!panelData[currentNode.id][panelKey]) {
+                    panelData[currentNode.id][panelKey] = { 
+                        name: getPanelName(panelKey),
+                        members: [] 
+                    };
+                }
+                panelData[currentNode.id][panelKey].members.push({
+                    name, office, position, role: position, contact
+                });
+                alert('关联成功');
+                renderContent();
+            });
+        }
+
+        function getPanelName(key) {
+            const names = {
+                command: '综合信息指挥室',
+                dispute: '矛盾纠纷调处板块',
+                security: '社会治安防控板块',
+                emergency: '应急管理指挥板块',
+                social: '社会工作服务板块'
+            };
+            return names[key] || key;
+        }
+
+        function showMemberDetail(name) {
+            const member = (personnelData[currentNode.id] || []).find(m => m.name === name);
+            if (!member) return;
+            showModal('人员详情', `
+                <div class="detail-panel">
+                    <div class="detail-row"><div class="detail-label">姓名</div><div class="detail-value">${member.name}</div></div>
+                    <div class="detail-row"><div class="detail-label">职位</div><div class="detail-value">${member.position}</div></div>
+                    <div class="detail-row"><div class="detail-label">所属组织</div><div class="detail-value">浙江省-杭州市-余杭区-余杭区五常街道-荆山社区-西溪庭院网格</div></div>
+                    <div class="detail-row"><div class="detail-label">手机号</div><div class="detail-value">${member.contact}</div></div>
+                    <div class="detail-row"><div class="detail-label">身份证号</div><div class="detail-value">${member.idCard || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">性别</div><div class="detail-value">${member.gender || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">政治面貌</div><div class="detail-value">${member.political || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">备注</div><div class="detail-value">${member.remark || '-'}</div></div>
+                </div>
+            `);
+        }
+
+        function showMemberDetailSide(name) {
+            const member = (personnelData[currentNode.id] || []).find(m => m.name === name);
+            if (!member) return;
+            showSidePanel('网格力量', `
+                <div class="detail-panel">
+                    <div class="detail-row"><div class="detail-label">姓名</div><div class="detail-value">${member.name}</div></div>
+                    <div class="detail-row"><div class="detail-label">职位</div><div class="detail-value">${member.position}</div></div>
+                    <div class="detail-row"><div class="detail-label">所属组织</div><div class="detail-value">${member.office || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">手机号</div><div class="detail-value">${member.contact}</div></div>
+                </div>
+            `);
+        }
+
+        renderOrgTree();
+        
+        function toggleTreeNode(node) {
+            const icon = node.querySelector('i');
+            const nextSibling = node.nextElementSibling;
+            if (nextSibling && nextSibling.classList.contains('tree-select-children')) {
+                if (nextSibling.style.display === 'none') {
+                    nextSibling.style.display = 'block';
+                    if (icon) icon.classList.replace('fa-chevron-right', 'fa-chevron-down');
+                } else {
+                    nextSibling.style.display = 'none';
+                    if (icon) icon.classList.replace('fa-chevron-down', 'fa-chevron-right');
+                }
+            }
+        }
+        
+        function selectDistrict(node, district, town, village) {
+            const path = [district, town, village].filter(v => v).join('-');
+            document.getElementById('districtSelect').value = path;
+            document.getElementById('selectedDistrict').value = district;
+            document.getElementById('selectedTown').value = town;
+            document.getElementById('selectedVillage').value = village;
+            document.getElementById('districtTree').style.display = 'none';
+            
+            document.querySelectorAll('.tree-select-node').forEach(n => {
+                n.style.color = '';
+            });
+            node.style.color = '#1890ff';
+        }
+        
+        document.getElementById('districtSelect').addEventListener('click', function() {
+            const tree = document.getElementById('districtTree');
+            tree.style.display = tree.style.display === 'none' ? 'block' : 'none';
+        });
+        
+        document.addEventListener('click', function(e) {
+            const container = document.querySelector('.tree-select-container');
+            if (container && !container.contains(e.target)) {
+                document.getElementById('districtTree').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
