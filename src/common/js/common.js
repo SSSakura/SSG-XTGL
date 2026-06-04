@@ -74,8 +74,8 @@ const Clipboard = {
 };
 
 const Utils = {
-  formatJson: function(obj) {
-    return JSON.stringify(obj, null, 2);
+  formatJson: function(obj, indent = 2) {
+    return JSON.stringify(obj, null, indent);
   },
   parseJson: function(str) {
     try {
